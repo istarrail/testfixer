@@ -27,7 +27,14 @@ def _guard(repo_path: str | Path) -> Path | dict[str, Any]:
 
 def _git(repo_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        ["git", *args], cwd=repo_root, text=True, capture_output=True, check=False, shell=False
+        # Sandbox-created worktrees may have a different owner SID. Trust only
+        # this validated repository for this individual Git invocation.
+        ["git", "-c", f"safe.directory={repo_root.as_posix()}", *args],
+        cwd=repo_root,
+        text=True,
+        capture_output=True,
+        check=False,
+        shell=False,
     )
 
 
