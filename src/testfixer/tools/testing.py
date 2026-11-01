@@ -1,0 +1,198 @@
+"""Policy-controlled pytest execution and JUnit result parsing."""
+
+from __future__ import annotations
+
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+from testfixer.policy import PolicyError, resolve_repo_file, validate_repo_path
+
+
+class TestCommandError(ValueError):
+    """Raised when a test command is outside the pytest allow-list."""
+
+    __test__ = False
+
+
+_SHELL_META = set(";&|<>$`\n\r")
+_ALLOWED_OPTIONS = {"-q", "-v", "-x", "--quiet", "--verbose", "--tb=short", "--tb=long"}
+_TRACEBACK_RE = re.compile(
+    r"(?:File|file) [\"'](?P<path>[^\"']+)[\"'], line (?P<line>\d+)"
+    r"|(?P<pytest_path>(?:[A-Za-z]:)?[^:\r\n]+\.py):(?P<pytest_line>\d+):"
+)
+
+
+def validate_test_command(command: str) -> list[str]:
+    """Parse and validate the intentionally small pytest command language."""
+    if not isinstance(command, str) or not command.strip():
+        raise TestCommandError("Test command must be a non-empty string")
+    if any(char in command for char in _SHELL_META):
+        raise TestCommandError("Shell operators, redirection, and command substitution are forbidden")
+    try:
+        parts = shlex.split(command, posix=False)
+    except ValueError as exc:
+        raise TestCommandError(f"Invalid command quoting: {exc}") from exc
+    parts = [part.strip("\"'") for part in parts]
+    if not parts or Path(parts[0]).name.lower() not in {"pytest", "pytest.exe"}:
+        raise TestCommandError("Only pytest commands are allowed")
+    for part in parts[1:]:
+        if part in _ALLOWED_OPTIONS:
+            continue
+        if part.startswith("-"):
+            raise TestCommandError(f"pytest option is not allow-listed: {part}")
+        target = part.replace("\\", "/")
+        if target.startswith("/") or ".." in Path(target).parts:
+            raise TestCommandError("Test paths must remain inside the repository")
+        if not (target == "tests" or target.startswith("tests/") or target.startswith("tests::")):
+            raise TestCommandError("Only tests/... pytest targets are allowed")
+    return parts
+
+
+def _result(status: str, data: dict[str, Any], error: dict[str, str] | None = None) -> dict[str, Any]:
+    return {"status": status, "data": data, "error": error}
+
+
+def _truncate(value: str, limit: int = 20_000) -> str:
+    if len(value) <= limit:
+        return value
+    head = limit // 2
+    tail = limit - head
+    return value[:head] + f"\n... [truncated {len(value) - limit} chars] ...\n" + value[-tail:]
+
+
+def _kill_process_tree(process: subprocess.Popen[str]) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True, shell=False)
+    else:  # pragma: no cover - Linux fallback for development environments
+        try:
+            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def _traceback_frames(output: str, root: Path) -> list[dict[str, Any]]:
+    frames: list[dict[str, Any]] = []
+    for match in _TRACEBACK_RE.finditer(output):
+        raw = Path(match.group("path") or match.group("pytest_path"))
+        raw = (raw if raw.is_absolute() else root / raw).resolve()
+        try:
+            relative = raw.relative_to(root)
+        except ValueError:
+            continue
+        line = match.group("line") or match.group("pytest_line")
+        frames.append({"path": relative.as_posix(), "line": int(line)})
+    return frames
+
+
+def _parse_junit(path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    try:
+        tree = ET.parse(path)
+    except (OSError, ET.ParseError) as exc:
+        return None, str(exc)
+    cases: list[dict[str, Any]] = []
+    for case in tree.getroot().iter("testcase"):
+        failure = case.find("failure")
+        error = case.find("error")
+        skipped = case.find("skipped")
+        failure_text = failure.text if failure is not None else error.text if error is not None else None
+        item = {
+            "name": case.attrib.get("name", ""),
+            "classname": case.attrib.get("classname", ""),
+            "time": float(case.attrib.get("time", "0") or 0),
+            "outcome": "skipped" if skipped is not None else "failed" if failure is not None else "error" if error is not None else "passed",
+            "traceback": failure_text,
+        }
+        cases.append(item)
+    return {
+        "testcases": cases,
+        "failed_tests": [case["name"] for case in cases if case["outcome"] == "failed"],
+        "error_tests": [case["name"] for case in cases if case["outcome"] == "error"],
+        "skipped_tests": [case["name"] for case in cases if case["outcome"] == "skipped"],
+    }, None
+
+
+def run_tests(
+    repo_path: str | Path,
+    command: str,
+    run_dir: str | Path | None = None,
+    timeout: int = 60,
+) -> dict[str, Any]:
+    """Run a validated pytest command and return structured diagnostics."""
+    started = time.monotonic()
+    try:
+        args = validate_test_command(command)
+    except TestCommandError as exc:
+        return _result("command_error", {}, {"code": "INVALID_COMMAND", "message": str(exc)})
+    try:
+        root = validate_repo_path(repo_path)
+    except PolicyError as exc:
+        return _result("command_error", {}, {"code": exc.code, "message": exc.message})
+    if timeout <= 0:
+        return _result("command_error", {}, {"code": "INVALID_ARGUMENT", "message": "timeout must be positive"})
+    if run_dir is None:
+        output_dir = root / ".testfixer-runs" / str(int(time.time() * 1000))
+    else:
+        try:
+            output_dir = resolve_repo_file(root, run_dir)
+        except PolicyError as exc:
+            return _result("command_error", {}, {"code": exc.code, "message": exc.message})
+    output_dir.mkdir(parents=True, exist_ok=True)
+    junit_path = output_dir / "junit.xml"
+    executed = [sys.executable, "-m", "pytest", *args[1:], f"--junitxml={junit_path}"]
+    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    process = subprocess.Popen(
+        executed,
+        cwd=root,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        shell=False,
+        start_new_session=os.name != "nt",
+        creationflags=creationflags,
+    )
+    timed_out = False
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        timed_out = True
+        _kill_process_tree(process)
+        stdout, stderr = process.communicate()
+        stdout = stdout or exc.stdout or ""
+        stderr = stderr or exc.stderr or ""
+    elapsed = time.monotonic() - started
+    data: dict[str, Any] = {
+        "command": command,
+        "argv": executed,
+        "exit_code": process.returncode,
+        "stdout": _truncate(stdout),
+        "stderr": _truncate(stderr),
+        "duration_seconds": round(elapsed, 3),
+        "junit_xml": str(junit_path),
+        "traceback_frames": _traceback_frames(stdout + "\n" + stderr, root),
+        "failed_tests": [],
+        "error_tests": [],
+        "skipped_tests": [],
+        "testcases": [],
+    }
+    if timed_out:
+        return _result("timeout", data, {"code": "TIMEOUT", "message": f"Test command exceeded {timeout} seconds"})
+    if "No module named pytest" in stderr or "No module named pytest" in stdout:
+        return _result("environment_error", data, {"code": "PYTEST_UNAVAILABLE", "message": "pytest is not installed in the active Python environment"})
+    parsed, parse_error = _parse_junit(junit_path)
+    if parse_error or parsed is None:
+        return _result("result_parse_error", data, {"code": "JUNIT_INVALID", "message": parse_error or "JUnit result missing"})
+    data.update(parsed)
+    if process.returncode == 0 and not data["failed_tests"]:
+        return _result("passed", data)
+    if data["failed_tests"] or data["error_tests"] or process.returncode == 1:
+        return _result("test_failed", data)
+    return _result("command_error", data, {"code": "PYTEST_EXIT", "message": f"pytest exited with {process.returncode}"})
+
