@@ -16,14 +16,15 @@ TASKS = ROOT / "benchmarks" / "tasks.jsonl"
 def main() -> int:
     tasks = [json.loads(line) for line in TASKS.read_text(encoding="utf-8").splitlines() if line.strip()]
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "src")
+    env["PYTHONPATH"] = os.pathsep.join((str(ROOT / "src"), str(ROOT / "benchmarks" / "fixtures" / "demo_repo" / "src")))
     errors: list[str] = []
 
     for task in tasks:
+        fixture_root = ROOT / task.get("repo", "benchmarks/fixtures/demo_repo")
         command = [sys.executable, "-m", "pytest", *task["test_command"].split()[1:]]
         outcomes = []
         for attempt in range(1, 3):
-            result = subprocess.run(command, cwd=ROOT, env=env, text=True, capture_output=True, timeout=60)
+            result = subprocess.run(command, cwd=fixture_root, env=env, text=True, capture_output=True, timeout=60)
             outcomes.append(result.returncode)
             if result.returncode == 0:
                 errors.append(f"{task['task_id']}: unexpectedly passed on attempt {attempt}")

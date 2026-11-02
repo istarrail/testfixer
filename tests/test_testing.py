@@ -16,8 +16,11 @@ def test_validate_allow_list():
             raise AssertionError(f"unsafe command accepted: {command}")
 
 
-def test_empty_search_command_rejected():
-    result = run_tests(".", "pytest tests/test_parser.py -q", timeout=60)
+def test_failing_target_is_reported(tmp_path):
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_bad.py").write_text("def test_bad():\n    assert False\n", encoding="utf-8")
+    result = run_tests(tmp_path, "pytest tests/test_bad.py -q", timeout=60)
     assert result["status"] == "test_failed"
     assert result["data"]["failed_tests"]
     assert result["data"]["junit_xml"].endswith("junit.xml")

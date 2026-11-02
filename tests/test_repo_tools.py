@@ -29,6 +29,17 @@ def test_validate_repo_and_status(tmp_path):
     assert validate_repo_path(repo) == repo.resolve()
 
 
+def test_git_normal_status_mock(tmp_path):
+    repo = init_repo(tmp_path)
+    clean = subprocess.CompletedProcess(["git"], 0, "main\n", "")
+    empty = subprocess.CompletedProcess(["git"], 0, "", "")
+    with patch("testfixer.tools.repo._git", side_effect=[clean, empty, empty]):
+        result = get_repo_status(repo)
+    assert result["status"] == "success"
+    assert result["data"]["branch"] == "main"
+    assert result["data"]["clean"] is True
+
+
 def test_reject_non_repo_and_traversal(tmp_path):
     result = get_repo_status(tmp_path)
     assert result["status"] == "error"

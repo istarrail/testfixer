@@ -12,7 +12,7 @@ python -m pytest -q
 python .\scripts\check_demo_tasks.py
 ```
 
-The full test suite is expected to fail. The checker runs each task twice and accepts only pytest exit code 1, which is the expected failing-test result for this fixture. Import, collection, timeout, and other command failures are reported separately as infrastructure errors. Individual bugs may fail through an assertion or through the exception under test; the traceback is intentional evidence for later Agent stages.
+The root test suite covers the Agent tools and should pass. The intentionally failing demo tests live under `benchmarks/fixtures/demo_repo/`; the checker runs each task twice from that fixture and accepts only pytest exit code 1. Import, collection, timeout, and other command failures are reported separately as infrastructure errors. Individual bugs may fail through an assertion or through the exception under test; the traceback is intentional evidence for later Agent stages.
 
 Stage 2 and Stage 3 tool tests can be run independently with:
 
@@ -26,6 +26,6 @@ python -m pytest tests/test_repo_tools.py tests/test_testing.py -q
 
 `benchmarks/tasks.jsonl` contains synthetic tasks only; it is not a measured repair benchmark and has no real-project score. `benchmarks/real-tasks.template.jsonl` defines the metadata needed to add a real task. A real task must cite a repository URL, parent and fixing commit, license, pinned environment, and regression test, then be verified to fail on the parent and pass on the fixing commit. Do not count an unverified candidate as a benchmark task. The final benchmark must contain at least as many verified real tasks as synthetic tasks; that final real-task collection is intentionally still pending and has not been fabricated here.
 
-The Stage 1 frontend skeleton is in `frontend/`. It binds Vite to `127.0.0.1` and stores npm's cache on `D:\项目\npm-cache`. Install the pinned dependencies during the developer setup phase before running `npm run build`.
+The Stage 1 frontend skeleton is in `frontend/`. It binds Vite to `127.0.0.1` and stores npm's cache on `D:\项目\npm-cache`. Run `npm install` in that directory, then `npm run build` to verify the pinned dependencies.
 
 For reproducibility, the benchmark harness should prepare each frozen environment before the Agent runs. The Agent itself must not install dependencies or access the network.
