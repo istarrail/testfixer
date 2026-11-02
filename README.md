@@ -1,6 +1,6 @@
-# TestFixer Stage 0 benchmark fixture
+# TestFixer Stage 0-3 foundation
 
-This directory is a deliberately failing development fixture, not the Agent implementation. It contains five independent pytest tasks covering empty input, conversion, sort direction, exception type, and a missing-field default. Each task names its expected behavior, target file, command, Python/dependency assumptions, and timeout in `benchmarks/tasks.jsonl`.
+This repository contains the deliberately failing Stage 0 fixture plus the Stage 2 repository tools and Stage 3 pytest execution tool. It contains five independent pytest tasks covering empty input, conversion, sort direction, exception type, and a missing-field default. Each task names its expected behavior, target file, command, Python/dependency assumptions, and timeout in `benchmarks/tasks.jsonl`.
 
 ## Verify the fixture
 
@@ -14,8 +14,18 @@ python .\scripts\check_demo_tasks.py
 
 The full test suite is expected to fail. The checker runs each task twice and accepts only pytest exit code 1, which is the expected failing-test result for this fixture. Import, collection, timeout, and other command failures are reported separately as infrastructure errors. Individual bugs may fail through an assertion or through the exception under test; the traceback is intentional evidence for later Agent stages.
 
+Stage 2 and Stage 3 tool tests can be run independently with:
+
+```powershell
+python -m pytest tests/test_repo_tools.py tests/test_testing.py -q
+```
+
+`get_repo_status` classifies Git's Windows/sandbox `dubious ownership` failure as `GIT_UNSAFE_OWNERSHIP` and preserves Git diagnostics. The implementation uses a repository-specific, per-process `safe.directory` setting; it never configures `safe.directory=*`.
+
 ## Task data and real benchmarks
 
-`benchmarks/tasks.jsonl` contains synthetic tasks only; it is not a measured repair benchmark and has no real-project score. `benchmarks/real-tasks.template.jsonl` defines the metadata needed to add a real task. A real task must cite a repository URL, parent and fixing commit, license, pinned environment, and regression test, then be verified to fail on the parent and pass on the fixing commit. Do not count an unverified candidate as a benchmark task. The final benchmark must contain at least as many verified real tasks as synthetic tasks.
+`benchmarks/tasks.jsonl` contains synthetic tasks only; it is not a measured repair benchmark and has no real-project score. `benchmarks/real-tasks.template.jsonl` defines the metadata needed to add a real task. A real task must cite a repository URL, parent and fixing commit, license, pinned environment, and regression test, then be verified to fail on the parent and pass on the fixing commit. Do not count an unverified candidate as a benchmark task. The final benchmark must contain at least as many verified real tasks as synthetic tasks; that final real-task collection is intentionally still pending and has not been fabricated here.
+
+The Stage 1 frontend skeleton is in `frontend/`. It binds Vite to `127.0.0.1` and stores npm's cache on `D:\项目\npm-cache`. Install the pinned dependencies during the developer setup phase before running `npm run build`.
 
 For reproducibility, the benchmark harness should prepare each frozen environment before the Agent runs. The Agent itself must not install dependencies or access the network.

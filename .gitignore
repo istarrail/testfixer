@@ -9,3 +9,5 @@ build/
 runs/
 .testfixer-runs/
 benchmarks/.cache/
+frontend/node_modules/
+frontend/dist/

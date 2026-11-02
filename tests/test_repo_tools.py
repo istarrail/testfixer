@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import subprocess
+from unittest.mock import patch
 
 from testfixer.policy import PolicyError, resolve_repo_file, validate_repo_path
 from testfixer.tools.repo import get_repo_status, read_file, search_code
@@ -66,4 +67,25 @@ def test_read_file_line_range_and_errors(tmp_path):
     assert read_file(repo, "missing.py")["error"]["code"] == "NOT_FOUND"
     assert read_file(repo, "../outside.py")["error"]["code"] == "PATH_OUTSIDE_REPO"
     assert read_file(repo, "src/sample.py", 1, 201)["error"]["code"] == "LIMIT_EXCEEDED"
+
+
+def test_git_error_preserves_diagnostics(tmp_path):
+    repo = init_repo(tmp_path)
+    failed = subprocess.CompletedProcess(["git"], 128, "", "fatal: repository is corrupt")
+    with patch("testfixer.tools.repo._git", side_effect=[failed, failed, failed]):
+        result = get_repo_status(repo)
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "GIT_ERROR"
+    assert result["data"] == {"returncode": 128, "stderr": "fatal: repository is corrupt", "stdout": ""}
+
+
+def test_git_unsafe_ownership_has_distinct_code(tmp_path):
+    repo = init_repo(tmp_path)
+    failed = subprocess.CompletedProcess(
+        ["git"], 128, "", "fatal: detected dubious ownership in repository at 'D:/repo'"
+    )
+    with patch("testfixer.tools.repo._git", side_effect=[failed, failed, failed]):
+        result = get_repo_status(repo)
+    assert result["status"] == "error"
+    assert result["error"]["code"] == "GIT_UNSAFE_OWNERSHIP"
 

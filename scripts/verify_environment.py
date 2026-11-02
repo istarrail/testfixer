@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import os
 import sys
+import shutil
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -25,6 +26,12 @@ def main() -> int:
             missing.append(f"{name}: {exc}")
     if sys.version_info < (3, 11):
         missing.append(f"Python >=3.11 required, found {sys.version.split()[0]}")
+    for executable in ("node", "npm"):
+        path = shutil.which(executable)
+        if path:
+            print(f"OK {executable} {path}")
+        else:
+            missing.append(f"{executable} is not available on PATH")
     for key in ("OPENAI_API_KEY", "OPENAI_MODEL"):
         print(f"CONFIG {key}={'set' if os.getenv(key) else 'missing'}")
     if missing:

@@ -47,8 +47,14 @@ def get_repo_status(repo_path: str | Path) -> dict[str, Any]:
     status = _git(root, "status", "--porcelain=v1")
     diff = _git(root, "diff", "--no-ext-diff", "--binary")
     if any(proc.returncode != 0 for proc in (branch, status, diff)):
-        detail = next(proc.stderr.strip() for proc in (branch, status, diff) if proc.returncode != 0)
-        return _error("GIT_ERROR", detail or "Git command failed")
+        failed = next(proc for proc in (branch, status, diff) if proc.returncode != 0)
+        detail = failed.stderr.strip() or "Git command failed"
+        code = "GIT_UNSAFE_OWNERSHIP" if "detected dubious ownership" in detail.lower() else "GIT_ERROR"
+        return {
+            "status": "error",
+            "data": {"returncode": failed.returncode, "stderr": failed.stderr, "stdout": failed.stdout},
+            "error": {"code": code, "message": detail},
+        }
     entries = [line for line in status.stdout.splitlines() if line]
     modified = [line[3:] if len(line) >= 3 else line for line in entries]
     return _success(
