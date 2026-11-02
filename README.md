@@ -29,3 +29,16 @@ python -m pytest tests/test_repo_tools.py tests/test_testing.py -q
 The Stage 1 frontend skeleton is in `frontend/`. It binds Vite to `127.0.0.1` and stores npm's cache on `D:\项目\npm-cache`. Run `npm install` in that directory, then `npm run build` to verify the pinned dependencies.
 
 For reproducibility, the benchmark harness should prepare each frozen environment before the Agent runs. The Agent itself must not install dependencies or access the network.
+
+## Stage 4 and 4.5 tools
+
+`testfixer.tools.patching` accepts only bounded unified diffs. It validates repository-relative text paths, dry-applies in an isolated copy before changing the worktree, records the pre-existing user diff and the Agent diff, and can revert only an unchanged Agent run. It never uses `git reset --hard`.
+
+The offline RAG implementation is in `testfixer.rag`. `DeterministicRetriever` creates reproducible AST-based chunks and filters results by repository and commit. Syntax errors fall back to line chunks with a recorded reason. The optional `MilvusRetriever` returns `RAG_UNAVAILABLE` explicitly when Milvus or its client is not available. Build a local index with:
+
+```powershell
+testfixer-index build --repo D:\项目\agent1\testfixer --output D:\项目\testfixer-index
+testfixer-index inspect --index D:\项目\testfixer-index
+```
+
+The index stores source text and line metadata in a manifest-backed JSONL store for offline development. Milvus writes, collection creation, and deletion remain developer/harness operations; Agent runtime queries are read-only.
