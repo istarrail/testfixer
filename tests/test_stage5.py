@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 from testfixer.agent import DiagnosticAgent
+from testfixer.agent import build_fixed_queries
 from testfixer.llm import OpenAICompatibleClient
 
 
@@ -65,4 +66,24 @@ def test_l1_context_does_not_include_rag_when_not_provided():
     agent = DiagnosticAgent.__new__(DiagnosticAgent)
     messages = agent._messages("t", "pytest tests/test_x.py", {}, "L1", None, [{"path": "src/x.py"}], [{"path": "src/rag.py"}])
     assert "source_evidence" in messages[1]["content"]
-    assert "rag_evidence" in messages[1]["content"]
+    assert "rag_evidence" not in messages[1]["content"]
+
+
+def test_mode_isolation_drops_manual_evidence_for_l0():
+    messages = DiagnosticAgent._messages("t", "pytest tests/test_x.py", {}, "L0", "tests/test_x.py", [{"path": "src/x.py"}], [{"path": "src/rag.py"}])
+    content = messages[1]["content"]
+    assert "target_test" not in content and "source_evidence" not in content and "rag_evidence" not in content
+
+
+def test_fixed_queries_come_from_traceback_and_import(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_x.py").write_text("from parser import parse_value\nimport helpers\n", encoding="utf-8")
+    queries = build_fixed_queries(tmp_path, {"traceback_frames": [{"path": "src/parser.py", "line": 4}]}, "tests/test_x.py")
+    assert queries == ["parser", "parse_value", "helpers", "test_x"]
+
+
+def test_single_turn_can_return_patch_proposal():
+    payload = '{"diff":"diff --git a/src/x.py b/src/x.py\\n--- a/src/x.py\\n+++ b/src/x.py\\n@@ -1 +1 @@\\n-x\\n+y\\n","evidence":[],"rationale":"fix"}'
+    client = OpenAICompatibleClient(api_key="x", model="m", client=FakeClient(response(payload)), load_env=False)
+    result = DiagnosticAgent(client).diagnose_once(task="t", test_command="pytest tests/test_x.py", test_result={}, output_kind="patch")
+    assert result.patch.diff.startswith("diff --git")
