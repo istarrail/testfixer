@@ -56,3 +56,9 @@ testfixer-index inspect --index D:\项目\testfixer-index
 ```
 
 The index stores source text and line metadata in a manifest-backed JSONL store for offline development. Milvus writes, collection creation, and deletion remain developer/harness operations; Agent runtime queries are read-only.
+
+## Stage 5 model and single-turn diagnosis
+
+`testfixer.llm.OpenAICompatibleClient` reads `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` from `.env`, so an OpenAI-compatible relay can be used without changing application code. Calls use `temperature=0`; keys are never included in structured responses or logs. Model content is parsed as JSON and validated with the Pydantic contracts in `testfixer.schemas`; malformed JSON, schema violations, missing tool calls, unknown tools, and invalid tool arguments return explicit error codes.
+
+`testfixer.agent.DiagnosticAgent` supports the Stage 5 modes `L0`, `L1`, `L1-RAG`, `L2`, and `L2-RAG`. L0/L1 modes are single-turn evidence prompts; L2 modes additionally expose only read-only repository/RAG tools through native function calling. This stage is diagnostic/dry-run only and does not apply patches or install dependencies.
