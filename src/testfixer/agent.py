@@ -11,6 +11,7 @@ from typing import Any, Callable, Literal
 
 from testfixer.llm import ModelProtocolError, OpenAICompatibleClient
 from testfixer.context import ContextPolicy, compact_history, estimate_tokens, fit_context, redact, trim_evidence, write_json
+from testfixer.observability import RunRecorder
 from testfixer.schemas import ModelResponse
 from testfixer.tools.patching import apply_patch
 from testfixer.tools.repo import get_repo_status, read_file, search_code
@@ -65,6 +66,7 @@ class DiagnosticAgent:
                 trace["trimmed_items"] = max(0, trace.get("deduplicated", 0) - len(injected))
         self.last_messages = messages
         seen_actions: dict[str, dict[str, Any]] = {}
+        self.run_recorder = getattr(self, "run_recorder", None)
         tools = self._tool_schema() if mode in {"L2", "L2-RAG"} else None
         for _ in range(max_tool_rounds if tools else 1):
             self._save_prompt(messages, tools)
@@ -96,6 +98,9 @@ class DiagnosticAgent:
                     elapsed = round(time.monotonic() - started, 3)
                     seen_actions[action_key] = redact(tool_result)
                 summary = {"status": tool_result.get("status") if isinstance(tool_result, dict) else "success", "keys": list(tool_result)[:12] if isinstance(tool_result, dict) else [], "duration_seconds": elapsed, "tool": call.name, "arguments": redact(call.arguments)}
+                if self.run_recorder:
+                    self.run_recorder.emit("tool_result", round=self._call_index, status=summary["status"], duration_seconds=elapsed, tool=call.name, arguments=call.arguments, summary=summary)
+                print(f"[testfixer] tool={call.name} status={summary['status']} duration={elapsed:.3f}s")
                 messages.append({"role": "tool", "name": call.name, "content": redact(tool_result)})
                 messages.append({"role": "observation", "name": call.name, "content": summary})
             self.last_messages = messages
@@ -155,10 +160,17 @@ class DiagnosticAgent:
             return
         self._call_index += 1
         write_json(self.prompt_dir / f"prompt-{self._call_index:03d}.json", {"messages": messages, "tools": tools, "model": getattr(self.client, "model", None), "base_url": getattr(self.client, "base_url", None), "characters": len(json.dumps(messages, default=str)), "estimated_tokens": estimate_tokens(messages)})
+        if self.run_recorder:
+            self.run_recorder.emit("model_request", round=self._call_index, status="started", files=[f"prompts/prompt-{self._call_index:03d}.json"], model=getattr(self.client, "model", None), tools=[item.get("function", {}).get("name") for item in tools or []])
+        print(f"[testfixer] stage=model_request call={self._call_index}")
 
     def _save_response(self, result: ModelResponse) -> None:
         if self.prompt_dir:
-            write_json(self.prompt_dir / f"response-{self._call_index:03d}.json", {"response": result.model_dump(), "estimated_tokens": result.usage.total_tokens if result.usage else None})
+            payload = {"response": result.model_dump(), "estimated_tokens": result.usage.total_tokens if result.usage else None, "error": result.error, "duration_seconds": result.duration_seconds}
+            write_json(self.prompt_dir.parent / "responses" / f"response-{self._call_index:03d}.json", payload)
+            write_json(self.prompt_dir / f"response-{self._call_index:03d}.json", payload)
+            if self.run_recorder:
+                self.run_recorder.emit("model_response", round=self._call_index, status=result.status, duration_seconds=result.duration_seconds, files=[f"responses/response-{self._call_index:03d}.json"], usage=result.usage.model_dump() if result.usage else None, error=result.error)
 
     @staticmethod
     def _tool_schema() -> list[dict[str, Any]]:
@@ -191,6 +203,9 @@ class AgentRunState:
     tool_calls: int = 0
     total_tokens: int = 0
     estimated_cost_usd: float = 0.0
+    model_calls: int = 0
+    root_cause: str | None = None
+    evidence: list[dict[str, Any]] = field(default_factory=list)
     baseline_failures: list[str] = field(default_factory=list)
     current_failures: list[str] = field(default_factory=list)
     status: str = "running"
@@ -223,19 +238,30 @@ class RepairAgent:
     def run(self, *, task: str, test_command: str, full_test_command: str | None = None, target_test: str | None = None, mode: RunMode = "L2", dry_run: bool = False, baseline_result: dict[str, Any] | None = None) -> AgentRunState:
         root = str(self.agent.repo_path or "")
         state = AgentRunState(uuid.uuid4().hex, root, task, test_command, mode)
+        recorder = RunRecorder(root or ".", state.run_id)
+        self._recorder = recorder
+        self.agent.run_recorder = recorder
         run_prompt_dir = getattr(self.agent, "prompt_dir", None)
         if run_prompt_dir is None:
-            run_prompt_dir = Path(root or ".") / ".testfixer-runs" / state.run_id / "prompts"
+            run_prompt_dir = recorder.prompts
             self.agent.prompt_dir = run_prompt_dir
         Path(run_prompt_dir).mkdir(parents=True, exist_ok=True)
         started = time.monotonic()
+        initial_status = get_repo_status(root) if root else {}
+        initial_diff = initial_status.get("data", {}).get("diff", "") if initial_status.get("status") == "success" else ""
+        recorder.save_patch("before.patch", initial_diff)
+        recorder.save_patch("after.patch", "")
+        recorder.write_input({"run_id": state.run_id, "repo_path": root, "baseline_commit": self._baseline_commit(root), "task": task, "task_type": "repair", "test_command": test_command, "mode": mode, "model": getattr(getattr(self.agent, "client", None), "model", None), "model_version": getattr(getattr(self.agent, "client", None), "model", None), "temperature": 0, "rag": {"embedding": "unknown", "milvus": "unknown", "manifest_sha256": None}, "chunk_top_k": getattr(getattr(self.agent, "context_policy", None), "max_evidence_items", None), "budget": asdict(self.budget), "tool_policy_version": "read-only-v1"})
+        recorder.emit("task_started", task=task, command=test_command, mode=mode)
         full_command = full_test_command or test_command
         baseline = baseline_result or self._run_tests(root, full_command, started)
         state.baseline_failures = sorted(_failure_ids(baseline))
         state.test_results.append({"kind": "baseline", "result": baseline})
+        recorder.emit("baseline_test", status=baseline.get("status", "unknown"), result=baseline)
         current = self._run_tests(root, test_command, started)
         state.current_failures = sorted(_failure_ids(current))
         state.test_results.append({"kind": "target", "result": current})
+        recorder.emit("target_test", status=current.get("status", "unknown"), result=current)
         if current.get("status") == "passed":
             return self._finish(state, "target_already_passed", started, baseline_failures=state.baseline_failures)
 
@@ -254,6 +280,8 @@ class RepairAgent:
             if status_snapshot.get("status") == "success":
                 current_diff = status_snapshot.get("data", {}).get("diff", "")
             proposal = self.agent.diagnose_once(task=task, test_command=test_command, test_result=current, mode=mode, target_test=target_test, output_kind="patch", dry_run=dry_run, max_tool_calls=max(0, self.budget.max_tool_calls - state.tool_calls), history=history, current_diff=current_diff)
+            state.model_calls += max(1, getattr(self.agent, "_call_index", 0))
+            recorder.emit("model_result", round=state.attempts, status=proposal.status, duration_seconds=proposal.duration_seconds, tool_calls=len(proposal.tool_calls), error=proposal.error)
             state.total_tokens += (proposal.usage.total_tokens if proposal.usage and proposal.usage.total_tokens else 0)
             if self.budget.cost_per_1k_tokens is not None:
                 state.estimated_cost_usd = state.total_tokens / 1000 * self.budget.cost_per_1k_tokens
@@ -263,6 +291,8 @@ class RepairAgent:
             state.observations.append({"kind": "model", "status": proposal.status, "error": proposal.error, "has_patch": proposal.patch is not None})
             if proposal.status != "success" or proposal.patch is None:
                 return self._finish(state, "model_error", started, error=proposal.error)
+            state.root_cause = proposal.patch.rationale
+            state.evidence = [item.model_dump() for item in proposal.patch.evidence]
             if dry_run:
                 return self._finish(state, "dry_run", started, patch=proposal.patch.model_dump())
             action = proposal.patch.diff
@@ -271,6 +301,8 @@ class RepairAgent:
                 return self._finish(state, "no_new_action", started)
             previous_action = action
             applied = apply_patch(root, proposal.patch.diff)
+            recorder.save_patch("before.patch", current_diff)
+            recorder.emit("patch_applied", round=state.attempts, status=applied.get("status", "unknown"), files=[item.get("path", "") for item in applied.get("data", {}).get("files", [])], result=applied)
             state.observations.append({"kind": "apply_patch", "result": applied})
             if applied.get("status") != "success":
                 current = {
@@ -288,9 +320,11 @@ class RepairAgent:
             for item in applied.get("data", {}).get("files", []):
                 if item["path"] not in state.modified_files:
                     state.modified_files.append(item["path"])
+            recorder.save_patch("after.patch", applied.get("data", {}).get("agent_diff", proposal.patch.diff))
             current = self._run_tests(root, test_command, started)
             state.current_failures = sorted(_failure_ids(current))
             state.test_results.append({"kind": "target", "attempt": state.attempts, "result": current})
+            recorder.emit("target_test", round=state.attempts, status=current.get("status", "unknown"), result=current)
             if current.get("status") != "passed":
                 continue
             if target_test:
@@ -303,6 +337,7 @@ class RepairAgent:
                         return self._finish(state, "regression", started, regressions=target_regressions, full_validation=False)
             full_result = self._run_tests(root, full_command, started)
             state.test_results.append({"kind": "full", "result": full_result})
+            recorder.emit("full_test", round=state.attempts, status=full_result.get("status", "unknown"), result=full_result)
             current_failures = _failure_ids(full_result)
             state.current_failures = sorted(current_failures)
             regressions = sorted(current_failures - set(state.baseline_failures))
@@ -324,5 +359,18 @@ class RepairAgent:
 
     def _finish(self, state: AgentRunState, status: str, started: float, **extra: Any) -> AgentRunState:
         state.status = status
-        state.report = {"status": status, "run_id": state.run_id, "attempts": state.attempts, "tool_calls": state.tool_calls, "duration_seconds": round(time.monotonic() - started, 3), "baseline_failures": state.baseline_failures, "current_failures": state.current_failures, "new_regressions": extra.pop("regressions", sorted(set(state.current_failures) - set(state.baseline_failures))), "full_validation": extra.pop("full_validation", False), "modified_files": state.modified_files, "total_tokens": state.total_tokens, "estimated_cost_usd": state.estimated_cost_usd if self.budget.cost_per_1k_tokens is not None else None, "budget": asdict(self.budget), "prompt_dir": str(getattr(self.agent, "prompt_dir", "") or "") or None, "retrieval": getattr(self.agent, "last_retrieval", []), **extra}
+        duration = round(time.monotonic() - started, 3)
+        report = {"status": status, "run_id": state.run_id, "attempts": state.attempts, "model_calls": state.model_calls, "tool_calls": state.tool_calls, "duration_seconds": duration, "baseline_failures": state.baseline_failures, "current_failures": state.current_failures, "new_regressions": extra.pop("regressions", sorted(set(state.current_failures) - set(state.baseline_failures))), "full_validation": extra.pop("full_validation", False), "modified_files": state.modified_files, "root_cause": state.root_cause, "evidence": state.evidence, "test_results": state.test_results, "total_tokens": state.total_tokens, "estimated_cost_usd": state.estimated_cost_usd if self.budget.cost_per_1k_tokens is not None else None, "average_cost_per_bug": (state.estimated_cost_usd / max(1, len(state.modified_files))) if self.budget.cost_per_1k_tokens is not None else None, "budget": asdict(self.budget), "prompt_dir": str(getattr(self.agent, "prompt_dir", "") or "") or None, "retrieval": getattr(self.agent, "last_retrieval", []), **extra}
+        state.report = report
+        recorder = getattr(self, "_recorder", None)
+        if recorder:
+            recorder.finish(state.report)
         return state
+
+    @staticmethod
+    def _baseline_commit(root: str) -> str | None:
+        if not root:
+            return None
+        import subprocess
+        result = subprocess.run(["git", "-c", f"safe.directory={Path(root).as_posix()}", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False)
+        return result.stdout.strip() or None
