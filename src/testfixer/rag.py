@@ -48,14 +48,39 @@ class IndexConfig:
     overlap_tokens: int = DEFAULT_OVERLAP_TOKENS
     tokenizer: str = "identifier-regex-v1"
     chunker_version: str = INDEX_VERSION
-    embedding_model: str = "deterministic-token-overlap-v1"
-    embedding_dimension: int = 0
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_dimension: int = 384
     normalized: bool = True
     metric: str = "token-overlap"
 
 
 class Retriever(Protocol):
     def query(self, text: str, *, repo_id: str, commit_sha: str, top_k: int = 8) -> dict[str, Any]: ...
+
+
+class SentenceTransformerEmbedding:
+    """Local-only embedding provider; it never downloads a model at runtime."""
+
+    def __init__(self, model_path: str, dimension: int):
+        self.model_path = model_path
+        self.dimension = dimension
+        self.model = None
+        self.error: str | None = None
+        try:
+            from sentence_transformers import SentenceTransformer
+            self.model = SentenceTransformer(model_path, local_files_only=True)
+        except Exception as exc:  # dependency/model cache may be absent
+            self.error = str(exc)
+
+    @property
+    def available(self) -> bool:
+        return self.model is not None
+
+    def encode(self, texts: list[str]) -> list[list[float]]:
+        if self.model is None:
+            raise RuntimeError(self.error or "embedding model unavailable")
+        vectors = self.model.encode(texts, normalize_embeddings=True)
+        return [list(map(float, vector)) for vector in vectors]
 
 
 def _git_sha(root: Path) -> str:
@@ -75,18 +100,26 @@ def _make_chunk(text: str, path: str, symbol: str, start: int, end: int, kind: s
     return Chunk(text, path, symbol, start, end, kind, repo_id, commit, hashlib.sha256(text.encode("utf-8")).hexdigest(), fallback_reason=reason)
 
 
-def _line_chunks(text: str, path: str, repo_id: str, commit: str, config: IndexConfig, reason: str) -> list[Chunk]:
+def _line_chunks(text: str, path: str, repo_id: str, commit: str, config: IndexConfig, reason: str, symbol: str = "<module>", start_line: int = 1) -> list[Chunk]:
     lines = text.splitlines()
     chunks: list[Chunk] = []
     width = max(1, config.chunk_tokens)
-    overlap = min(config.overlap_tokens, width - 1)
     start = 0
     while start < len(lines):
-        end = min(len(lines), start + width)
-        chunks.append(_make_chunk("\n".join(lines[start:end]), path, "<module>", start + 1, end, "lines", repo_id, commit, reason))
+        end = start
+        tokens = 0
+        while end < len(lines) and (end == start or tokens + len(_tokens(lines[end])) <= width):
+            tokens += len(_tokens(lines[end]))
+            end += 1
+        chunks.append(_make_chunk("\n".join(lines[start:end]), path, symbol, start_line + start, start_line + end - 1, "lines", repo_id, commit, reason))
         if end == len(lines):
             break
-        start = end - overlap
+        overlap_tokens = 0
+        overlap_start = end
+        while overlap_start > start and overlap_tokens < config.overlap_tokens:
+            overlap_start -= 1
+            overlap_tokens += len(_tokens(lines[overlap_start]))
+        start = overlap_start
     return chunks
 
 
@@ -97,6 +130,7 @@ def _ast_chunks(text: str, path: str, repo_id: str, commit: str, config: IndexCo
     chunks: list[Chunk] = []
     if not nodes:
         return [_make_chunk(text, path, "<module>", 1, len(lines), "module", repo_id, commit)]
+    covered: list[tuple[int, int]] = []
     for node in sorted(nodes, key=lambda item: (item.lineno, getattr(item, "end_lineno", item.lineno))):
         start = node.lineno
         end = getattr(node, "end_lineno", start)
@@ -105,10 +139,24 @@ def _ast_chunks(text: str, path: str, repo_id: str, commit: str, config: IndexCo
         if parent:
             symbol = f"{parent}.{symbol}"
         body = "\n".join(lines[start - 1 : end])
+        covered.append((start, end))
         if len(_tokens(body)) <= config.chunk_tokens:
             chunks.append(_make_chunk(body, path, symbol, start, end, type(node).__name__.lower(), repo_id, commit))
         else:
-            chunks.extend(_line_chunks(body, path, repo_id, commit, config, "long_symbol"))
+            chunks.extend(_line_chunks(body, path, repo_id, commit, config, "long_symbol", symbol, start))
+    module_ranges: list[tuple[int, int]] = []
+    cursor = 1
+    for start, end in sorted(covered):
+        if cursor < start:
+            module_ranges.append((cursor, start - 1))
+        cursor = max(cursor, end + 1)
+    if cursor <= len(lines):
+        module_ranges.append((cursor, len(lines)))
+    for start, end in module_ranges:
+        body = "\n".join(lines[start - 1 : end])
+        if body.strip():
+            chunks.append(_make_chunk(body, path, "<module>", start, end, "module", repo_id, commit))
+    chunks.sort(key=lambda chunk: (chunk.start_line, chunk.end_line, chunk.symbol))
     return chunks
 
 
@@ -127,6 +175,41 @@ def discover_source_files(repo_path: str | Path) -> list[Path]:
     return sorted(files)
 
 
+def _allowed_source(relative: str) -> bool:
+    path = Path(relative)
+    return not any(part in _EXCLUDED_PARTS for part in path.parts) and (path.name in _CONFIG_NAMES or path.suffix.lower() in _SOURCE_SUFFIXES)
+
+
+def _snapshot_files(root: Path, commit: str) -> list[tuple[str, str | None, str | None]]:
+    """Return (relative path, text, exclusion reason) from a commit or worktree."""
+    if commit == "working-tree":
+        entries = [(path.relative_to(root).as_posix(), path) for path in discover_source_files(root)]
+        result = []
+        for relative, path in entries:
+            try:
+                if path.stat().st_size > 1024 * 1024:
+                    result.append((relative, None, "over_1MiB"))
+                else:
+                    result.append((relative, path.read_text(encoding="utf-8"), None))
+            except (OSError, UnicodeDecodeError) as exc:
+                result.append((relative, None, f"unreadable: {exc}"))
+        return result
+    listing = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit], cwd=root, text=True, capture_output=True, shell=False, check=False)
+    if listing.returncode:
+        raise ValueError(f"commit snapshot is unavailable: {listing.stderr.strip()}")
+    result = []
+    for relative in listing.stdout.splitlines():
+        if not _allowed_source(relative):
+            continue
+        blob = subprocess.run(["git", "cat-file", "-s", f"{commit}:{relative}"], cwd=root, text=True, capture_output=True, shell=False, check=False)
+        if blob.returncode or int(blob.stdout.strip() or 0) > 1024 * 1024:
+            result.append((relative, None, "over_1MiB" if blob.returncode == 0 else "unreadable"))
+            continue
+        content = subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=root, text=True, capture_output=True, shell=False, check=False)
+        result.append((relative, content.stdout if content.returncode == 0 else None, None if content.returncode == 0 else "unreadable"))
+    return result
+
+
 def build_chunks(repo_path: str | Path, commit_sha: str | None = None, config: IndexConfig | None = None) -> tuple[list[Chunk], dict[str, Any]]:
     root = validate_repo_path(repo_path)
     config = config or IndexConfig()
@@ -134,14 +217,16 @@ def build_chunks(repo_path: str | Path, commit_sha: str | None = None, config: I
     repo_id = _repo_id(root)
     chunks: list[Chunk] = []
     excluded: dict[str, str] = {}
-    for path in discover_source_files(root):
-        relative = path.relative_to(root).as_posix()
-        try:
-            text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as exc:
-            excluded[relative] = f"unreadable: {exc}"
+    try:
+        snapshot = _snapshot_files(root, commit)
+    except ValueError as exc:
+        return [], {"repo_id": repo_id, "commit_sha": commit, "index_version": INDEX_VERSION, "config": asdict(config), "file_count": 0, "chunk_count": 0, "excluded": {"<commit>": str(exc)}}
+    for relative, text, exclusion in snapshot:
+        if exclusion:
+            excluded[relative] = exclusion
             continue
-        if path.name in _CONFIG_NAMES:
+        assert text is not None
+        if Path(relative).name in _CONFIG_NAMES:
             chunks.append(_make_chunk(text, relative, "<config>", 1, len(text.splitlines()), "config", repo_id, commit))
             continue
         try:
@@ -198,17 +283,35 @@ class DeterministicRetriever:
 class MilvusRetriever:
     """Optional read-only adapter; absence or outage is explicit, never silent."""
 
-    def __init__(self, **_: Any):
+    def __init__(self, uri: str | None = None, collection_name: str = COLLECTION_NAME, embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2", embedding_dimension: int = 384):
         self.available = False
+        self.reason = "Milvus URI, collection, or local embedding model is not configured"
+        self.collection_name = collection_name
+        self.embedding = SentenceTransformerEmbedding(embedding_model, embedding_dimension)
         try:
-            import pymilvus  # noqa: F401
-            self.available = True
+            from pymilvus import Collection, connections
+            if uri:
+                connections.connect(alias="default", uri=uri)
+                self.collection = Collection(collection_name)
+                self.collection.load()
+                self.available = self.embedding.available
         except ImportError:
             self.reason = "pymilvus is not installed"
-        else:
-            self.reason = "Milvus connection is not configured"
+        except Exception as exc:
+            self.reason = f"Milvus unavailable: {exc}"
+
+    @staticmethod
+    def schema(dimension: int = 384) -> dict[str, Any]:
+        return {"collection": COLLECTION_NAME, "primary_key": "chunk_id", "vector_field": "embedding", "dimension": dimension, "metric_type": "COSINE", "metadata_fields": ["repo_id", "commit_sha", "path", "symbol", "start_line", "end_line", "content_hash", "text", "index_version"]}
 
     def query(self, text: str, *, repo_id: str, commit_sha: str, top_k: int = 8) -> dict[str, Any]:
         if not self.available:
             return {"status": "error", "data": {"rag_unavailable": True, "retrieval": "milvus", "filters": {"repo_id": repo_id, "commit_sha": commit_sha}}, "error": {"code": "RAG_UNAVAILABLE", "message": self.reason}}
-        return {"status": "error", "data": {"rag_unavailable": True, "retrieval": "milvus"}, "error": {"code": "RAG_UNAVAILABLE", "message": self.reason}}
+        try:
+            vector = self.embedding.encode([text])[0]
+            expr = f'repo_id == "{repo_id}" and commit_sha == "{commit_sha}"'
+            hits = self.collection.search([vector], "embedding", limit=top_k, expr=expr, output_fields=["text", "path", "symbol", "start_line", "end_line", "repo_id", "commit_sha", "content_hash", "index_version"])[0]
+            results = [{"score": float(hit.distance), "retrieval": "milvus", "chunk": dict(hit.entity)} for hit in hits]
+            return {"status": "success", "data": {"results": results, "retrieval": "milvus", "filters": {"repo_id": repo_id, "commit_sha": commit_sha}}, "error": None}
+        except Exception as exc:
+            return {"status": "error", "data": {"rag_unavailable": True, "retrieval": "milvus"}, "error": {"code": "RAG_UNAVAILABLE", "message": str(exc)}}

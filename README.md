@@ -32,9 +32,23 @@ For reproducibility, the benchmark harness should prepare each frozen environmen
 
 ## Stage 4 and 4.5 tools
 
+Install the declared runtime and test dependencies into the existing virtual environment. The cache is kept on D:; this installs `unidiff`, which is required by the patch validator:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[test]" --cache-dir "D:\项目\pip-cache"
+```
+
+Milvus and the local embedding adapter are optional extras:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[test,rag]" --cache-dir "D:\项目\pip-cache"
+```
+
+The embedding adapter uses `sentence-transformers/all-MiniLM-L6-v2` with `local_files_only=True`; model weights must already be present in the local model cache. Runtime indexing and querying never download packages or model weights. If either the model, `pymilvus`, or the collection is unavailable, queries return the explicit `RAG_UNAVAILABLE` error and the deterministic retriever remains usable.
+
 `testfixer.tools.patching` accepts only bounded unified diffs. It validates repository-relative text paths, dry-applies in an isolated copy before changing the worktree, records the pre-existing user diff and the Agent diff, and can revert only an unchanged Agent run. It never uses `git reset --hard`.
 
-The offline RAG implementation is in `testfixer.rag`. `DeterministicRetriever` creates reproducible AST-based chunks and filters results by repository and commit. Syntax errors fall back to line chunks with a recorded reason. The optional `MilvusRetriever` returns `RAG_UNAVAILABLE` explicitly when Milvus or its client is not available. Build a local index with:
+The RAG implementation is in `testfixer.rag`. `DeterministicRetriever` creates reproducible AST-based chunks from the requested Git commit snapshot (never dirty worktree contents) and filters results by repository and commit. Syntax errors fall back to token-budgeted line chunks with a recorded reason. The optional `MilvusRetriever` uses the fixed local embedding configuration and returns `RAG_UNAVAILABLE` explicitly when Milvus or its client is not available. Build a local index with:
 
 ```powershell
 testfixer-index build --repo D:\项目\agent1\testfixer --output D:\项目\testfixer-index
