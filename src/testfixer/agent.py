@@ -297,8 +297,10 @@ class RepairAgent:
                 target_file_result = self._run_tests(root, f"pytest {target_test} -q", started)
                 state.test_results.append({"kind": "target_file", "result": target_file_result})
                 if target_file_result.get("status") != "passed":
-                    current = target_file_result
-                    continue
+                    target_failures = _failure_ids(target_file_result)
+                    target_regressions = sorted(target_failures - set(state.baseline_failures))
+                    if target_regressions:
+                        return self._finish(state, "regression", started, regressions=target_regressions, full_validation=False)
             full_result = self._run_tests(root, full_command, started)
             state.test_results.append({"kind": "full", "result": full_result})
             current_failures = _failure_ids(full_result)

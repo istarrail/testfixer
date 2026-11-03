@@ -64,3 +64,11 @@ def test_drifted_hunk_is_rejected_without_modification(tmp_path):
     result = apply_patch(repo, PATCH)
     assert result["status"] == "error"
     assert (repo / "src" / "sample.py").read_text() == "value = 9\n"
+
+
+def test_lf_patch_applies_without_windows_newline_conversion(tmp_path):
+    repo = init_repo(tmp_path)
+    (repo / "src" / "sample.py").write_bytes(b"value = 1\n")
+    result = apply_patch(repo, PATCH)
+    assert result["status"] == "success"
+    assert (repo / "src" / "sample.py").read_bytes().replace(b"\r\n", b"\n") == b"value = 2\n"

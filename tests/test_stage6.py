@@ -49,3 +49,19 @@ def test_budget_stops_before_model_call(tmp_path, monkeypatch):
     state = RepairAgent(agent, budget=AgentBudget(max_rounds=0)).run(task="fix", test_command="pytest tests/test_x.py -q", mode="L2", dry_run=True)
     assert state.status == "budget_exhausted"
     assert state.attempts == 0
+
+
+def test_target_file_known_baseline_failure_does_not_block_full_validation(tmp_path, monkeypatch):
+    agent = StubAgent(tmp_path, [])
+    calls = iter([
+        result("test_failed", ["test_other"]),  # full baseline B
+        result("test_failed", ["test_other"]),  # target reproduction
+        result("passed"),                       # target after patch
+        result("test_failed", ["test_other"]),  # target file, known failure
+        result("passed"),                       # full validation
+    ])
+    monkeypatch.setattr("testfixer.agent.run_tests", lambda *args, **kwargs: next(calls))
+    monkeypatch.setattr("testfixer.agent.apply_patch", lambda *args, **kwargs: {"status": "success", "data": {"files": []}})
+    state = RepairAgent(agent).run(task="fix", test_command="pytest tests/test_x.py -q", full_test_command="pytest tests -q", target_test="tests/test_x.py", mode="L2")
+    assert state.status == "verified"
+    assert state.report["new_regressions"] == []

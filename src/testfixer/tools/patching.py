@@ -111,14 +111,17 @@ def _apply_to_tree(root: Path, diff: str) -> None:
     result = subprocess.run(
         ["git", "apply", "--whitespace=nowarn", "--recount", "-"],
         cwd=root,
-        input=diff,
-        text=True,
+        # Keep LF bytes intact on Windows. text=True normalizes stdin to CRLF
+        # and makes patches against LF worktrees fail their context match.
+        input=diff.encode("utf-8"),
+        text=False,
         capture_output=True,
         shell=False,
         check=False,
     )
     if result.returncode:
-        raise RuntimeError(result.stderr.strip() or "git apply rejected the patch")
+        stderr = result.stderr.decode("utf-8", errors="replace") if isinstance(result.stderr, bytes) else str(result.stderr or "")
+        raise RuntimeError(stderr.strip() or "git apply rejected the patch")
 
 
 def apply_patch(repo_path: str | Path, diff: str, run_id: str | None = None) -> dict[str, Any]:
