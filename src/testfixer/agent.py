@@ -268,10 +268,10 @@ class RepairAgent:
         self.agent = diagnostic_agent
         self.budget = budget or AgentBudget()
 
-    def run(self, *, task: str, test_command: str, full_test_command: str | None = None, target_test: str | None = None, mode: RunMode = "L2", dry_run: bool = True, baseline_result: dict[str, Any] | None = None) -> AgentRunState:
+    def run(self, *, task: str, test_command: str, full_test_command: str | None = None, target_test: str | None = None, mode: RunMode = "L2", dry_run: bool = True, baseline_result: dict[str, Any] | None = None, run_id: str | None = None, run_artifact_root: str | Path | None = None) -> AgentRunState:
         root = str(self.agent.repo_path or "")
-        state = AgentRunState(uuid.uuid4().hex, root, task, test_command, mode)
-        recorder = RunRecorder(root or ".", state.run_id)
+        state = AgentRunState(run_id or uuid.uuid4().hex, root, task, test_command, mode)
+        recorder = RunRecorder(run_artifact_root or root or ".", state.run_id)
         self._recorder = recorder
         self.agent.run_recorder = recorder
         run_prompt_dir = getattr(self.agent, "prompt_dir", None)

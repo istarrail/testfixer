@@ -86,3 +86,17 @@ Every `RepairAgent` run also creates `runs/<run_id>/` with `input.json`, append-
 ## Stage 10 benchmark evaluation
 
 `src/testfixer/benchmark.py` validates task metadata, requires real tasks to provide a repository URL plus baseline and reference fix commits, derives gold files/lines/symbols from the reference diff, computes Recall@k/MRR, and aggregates results by source and ablation mode. `scripts/evaluate_benchmark.py` performs an offline preflight and labels unavailable repositories, commits, frozen environments, or indexes as `infrastructure_failure`; it never installs packages, accesses the network, or mutates a benchmark checkout. Each task is reserved for three independent runs in each of L0, L1, L1-RAG, L2, and L2-RAG, with per-run artifacts and aggregate success/cost/regression/retrieval metrics. The current manifest contains five synthetic development tasks; no real task is claimed until its parent/fix commits and frozen environment are verified.
+
+## Stage 11 web workbench
+
+The local FastAPI workbench reads the durable `runs/<run_id>/` and legacy `.testfixer-runs/runs/<run_id>/` artifacts. It exposes run summaries, event replay, diffs, test sets, and an SSE stream with `Last-Event-ID` recovery. Task creation re-validates the repository and restricted pytest command on the server; dry-run is the default and apply requires `confirm_apply=true`. The UI never renders model output as HTML.
+
+Start the API and frontend separately from the project directory:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn testfixer.api:app --host 127.0.0.1 --port 8000
+cd frontend
+npm run dev
+```
+
+The Vite development server proxies `/api` to the local API. The production bundle is checked with `npm run build`.

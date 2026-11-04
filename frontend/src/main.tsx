@@ -1,15 +1,25 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 
-function App() {
-  return <main className="shell">
-    <header><h1>TestFixer</h1><span className="status">安全模式 · dry-run</span></header>
-    <section className="workspace">
-      <div><label>仓库路径<input placeholder="D:\\项目\\demo_repo" /></label><label>测试命令<input defaultValue="pytest tests -q" /></label><button>开始诊断</button></div>
-      <aside><h2>运行状态</h2><p>等待创建运行</p><p>目标测试：未选择</p><p>基线回归：未执行</p></aside>
-    </section>
-  </main>;
-}
+type Run = { run_id: string; status: string; task?: string; mode?: string; repo_path?: string };
+const api = (path: string, options?: RequestInit) => fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+function App() {
+  const [runs, setRuns] = useState<Run[]>([]); const [selected, setSelected] = useState<string>();
+  const [detail, setDetail] = useState<any>(); const [events, setEvents] = useState<any[]>([]); const [diff, setDiff] = useState<any>({}); const [tests, setTests] = useState<any>({});
+  const [repo, setRepo] = useState("D:\\项目\\agent1\\testfixer"); const [command, setCommand] = useState("pytest tests -q"); const [task, setTask] = useState("Repair failing tests"); const [mode, setMode] = useState("L0"); const [dryRun, setDryRun] = useState(true); const [error, setError] = useState("");
+  const refresh = async () => { const r = await api("/api/runs"); if (r.ok) setRuns(await r.json()); };
+  const load = async (id: string) => { setSelected(id); const [a,b,c,d] = await Promise.all([api(`/api/runs/${id}`),api(`/api/runs/${id}/events`),api(`/api/runs/${id}/diff`),api(`/api/runs/${id}/tests`)]); if (!a.ok) { setError("运行记录不可用"); return; } setDetail(await a.json()); setEvents(await b.json()); setDiff(await c.json()); setTests(await d.json()); };
+  useEffect(() => { refresh(); const t = window.setInterval(refresh, 3000); return () => window.clearInterval(t); }, []);
+  useEffect(() => { if (selected) load(selected); }, [selected]);
+  useEffect(() => { if (!selected) return; const s = new EventSource(`/api/runs/${selected}/stream?last_event_id=${events.length ? events[events.length - 1].event_id : -1}`); const update = () => load(selected); for (const name of ["run_started","test_started","test_finished","retrieval_started","retrieval_finished","model_called","tool_called","patch_proposed","patch_applied","run_finished","run_error","task_started","baseline_test","target_test","full_test","model_result","tool_result","task_finished"]) s.addEventListener(name, update); s.onmessage = update; return () => s.close(); }, [selected]);
+  const create = async () => { setError(""); const r = await api("/api/runs", { method:"POST", body:JSON.stringify({repo_path:repo,test_command:command,task,mode,dry_run:dryRun,confirm_apply:!dryRun}) }); if (!r.ok) { setError(await r.text()); return; } const x = await r.json(); await refresh(); setSelected(x.run_id); setTimeout(() => load(x.run_id), 400); };
+  const report = detail?.report || {}; const status = report.status || (selected ? "queued" : "idle"); const retrieval = report.retrieval || [];
+  return <main className="shell"><header><div><p className="eyebrow">REPAIR OBSERVATORY</p><h1>TestFixer <span>工作台</span></h1></div><div className="connection"><i/>本地 API · {status}</div></header><section className="layout">
+    <aside className="panel form-panel"><div className="panel-title"><h2>新建任务</h2><span className={dryRun?"safe":"apply"}>{dryRun?"DRY-RUN":"APPLY"}</span></div><label>仓库路径<input value={repo} onChange={e=>setRepo(e.target.value)}/></label><label>测试命令<input value={command} onChange={e=>setCommand(e.target.value)}/></label><label>任务说明<textarea value={task} onChange={e=>setTask(e.target.value)} rows={3}/></label><label>诊断模式<select value={mode} onChange={e=>setMode(e.target.value)}>{["L0","L1","L1-RAG","L2","L2-RAG"].map(x=><option key={x}>{x}</option>)}</select></label><div className="toggle-row"><span>允许应用补丁</span><button className={`toggle ${!dryRun?"on":""}`} onClick={()=>setDryRun(!dryRun)}><b/></button></div>{!dryRun&&<p className="warning">应用模式会修改工作区，提交前请确认补丁内容。</p>}<button className="primary" onClick={create}>开始诊断 <span>→</span></button>{error&&<p className="error">{error}</p>}</aside>
+    <section className="content"><div className="section-head"><div><p className="eyebrow">RUN HISTORY</p><h2>运行记录</h2></div><button className="ghost" onClick={refresh}>刷新</button></div><div className="run-list">{runs.length===0?<div className="empty">暂无运行记录</div>:runs.map(run=><button className={`run-item ${selected===run.run_id?"selected":""}`} key={run.run_id} onClick={()=>load(run.run_id)}><span className="run-dot"/><span><strong>{run.task||"未命名任务"}</strong><small>{run.mode||"L0"} · {run.run_id.slice(0,8)} · {run.repo_path||""}</small></span><em>{run.status}</em></button>)}</div>
+    {selected&&<><div className="metrics"><Metric label="状态" value={status}/><Metric label="轮次" value={String(report.attempts??"-")}/><Metric label="Token" value={String(report.total_tokens??"-")}/><Metric label="新增回归" value={String((tests.new_regressions||[]).length)}/></div><div className="grid"><Panel title="事件时间线"><div className="timeline">{events.length===0?<p className="muted">等待事件...</p>:events.map((e,i)=><div className="event" key={`${e.event_id}-${i}`}><span>{new Date((e.timestamp||0)*1000).toLocaleTimeString()}</span><strong>{e.event}</strong><small>{e.status} · {e.duration_seconds?`${e.duration_seconds}s`:""}</small></div>)}</div></Panel><Panel title="测试验证"><div className="test-summary"><Status label="目标/全量" value={status}/><Status label="基线失败 B" value={String((tests.baseline_failures||[]).length)}/><Status label="当前失败 C" value={String((tests.current_failures||[]).length)}/><Status label="新增回归 C-B" value={String((tests.new_regressions||[]).length)} bad={(tests.new_regressions||[]).length>0}/></div></Panel><Panel title="补丁审查" wide><div className="diff-tabs"><span>before.patch</span><span>after.patch</span></div><pre className="diff">{diff.after||diff.before||"暂无补丁"}</pre></Panel><Panel title="源码检索" wide>{retrieval.length===0?<p className="muted">暂无检索记录，或当前模式未启用 RAG。</p>:retrieval.map((x:any,i:number)=><div className="retrieval" key={i}><strong>{x.retrieval||"fallback"}</strong><span>{x.query}</span><small>{x.deduplicated} 个命中 · top-{x.top_k} · {x.duration_seconds}s</small></div>)}</Panel></div></>}</section></section></main>;
+}
+function Metric({label,value}:{label:string;value:string}){return <div><small>{label}</small><strong>{value}</strong></div>}; function Status({label,value,bad}:{label:string;value:string;bad?:boolean}){return <div className={bad?"bad":""}><small>{label}</small><strong>{value}</strong></div>}; function Panel({title,children,wide}:{title:string;children:React.ReactNode;wide?:boolean}){return <section className={`panel data-panel ${wide?"wide":""}`}><div className="panel-title"><h3>{title}</h3><span className="muted">观测数据</span></div>{children}</section>};
+createRoot(document.getElementById("root")!).render(<StrictMode><App/></StrictMode>);
