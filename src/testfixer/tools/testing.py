@@ -169,6 +169,7 @@ def run_tests(
         stderr = stderr or exc.stderr or ""
     elapsed = time.monotonic() - started
     data: dict[str, Any] = {
+        "data_boundary": "UNTRUSTED_TEST_OUTPUT",
         "command": command,
         "argv": executed,
         "exit_code": process.returncode,

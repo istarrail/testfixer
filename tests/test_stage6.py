@@ -62,6 +62,6 @@ def test_target_file_known_baseline_failure_does_not_block_full_validation(tmp_p
     ])
     monkeypatch.setattr("testfixer.agent.run_tests", lambda *args, **kwargs: next(calls))
     monkeypatch.setattr("testfixer.agent.apply_patch", lambda *args, **kwargs: {"status": "success", "data": {"files": []}})
-    state = RepairAgent(agent).run(task="fix", test_command="pytest tests/test_x.py -q", full_test_command="pytest tests -q", target_test="tests/test_x.py", mode="L2")
+    state = RepairAgent(agent).run(task="fix", test_command="pytest tests/test_x.py -q", full_test_command="pytest tests -q", target_test="tests/test_x.py", mode="L2", dry_run=False)
     assert state.status == "verified"
     assert state.report["new_regressions"] == []

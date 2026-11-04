@@ -133,7 +133,8 @@ def apply_patch(repo_path: str | Path, diff: str, run_id: str | None = None) -> 
     run_id = run_id or uuid.uuid4().hex
     record_dir = root / ".testfixer-runs" / "patches" / run_id
     record_dir.mkdir(parents=True, exist_ok=False)
-    before = subprocess.run(["git", "diff", "--binary", "--", *[f["path"] for f in validation["data"]["files"]]], cwd=root, text=True, capture_output=True, shell=False, check=False)
+    git_prefix = ["git", "-c", f"safe.directory={root.as_posix()}"]
+    before = subprocess.run([*git_prefix, "diff", "--binary", "--", *[f["path"] for f in validation["data"]["files"]]], cwd=root, text=True, capture_output=True, shell=False, check=False)
     (record_dir / "user.diff").write_text(before.stdout, encoding="utf-8")
     snapshot_dir = record_dir / "before"
     snapshot_dir.mkdir()
@@ -157,7 +158,7 @@ def apply_patch(repo_path: str | Path, diff: str, run_id: str | None = None) -> 
         _apply_to_tree(root, diff)
     except Exception as exc:
         return _error("PATCH_APPLY_FAILED", str(exc), run_id=run_id)
-    agent_diff = subprocess.run(["git", "diff", "--binary", "--", *[f["path"] for f in validation["data"]["files"]]], cwd=root, text=True, capture_output=True, shell=False, check=False).stdout
+    agent_diff = subprocess.run([*git_prefix, "diff", "--binary", "--", *[f["path"] for f in validation["data"]["files"]]], cwd=root, text=True, capture_output=True, shell=False, check=False).stdout
     (record_dir / "agent.diff").write_text(agent_diff, encoding="utf-8")
     after_dir = record_dir / "after"
     after_dir.mkdir()
