@@ -1,0 +1,178 @@
+{
+  "youtube_dl_verification": {
+    "repository": "https://github.com/ytdl-org/youtube-dl",
+    "local_checkout": "D:/项目/benchmark_sources/youtube-dl",
+    "license": "Unlicense / public domain dedication (LICENSE)",
+    "verified_at": "2026-11-04",
+    "python": "3.7.9",
+    "dependency_source": "BugsInPy/projects/youtube-dl/bugs/<id>/requirements.txt; no third-party requirements listed for these five tasks",
+    "verification_method": "Each checkout was set to the listed baseline or fix SHA and a fixed semantic Python script was run with PYTHONPATH set to the checkout. The baseline must exit non-zero and the fix must exit zero. Every fix SHA is a descendant of its baseline SHA."
+  },
+  "tasks": [
+    {
+      "task_id": "real-youtube-dl-1-match-str-bool",
+      "bug_id": "1",
+      "baseline_commit": "99036a1298089068dcf80c0985bfcc3f8c24f281",
+      "reference_fix_commit": "1cc47c667419e0eadc0a6989256ab7b276852adf",
+      "upstream_test_command": "python -m unittest -q test.test_utils.TestUtil.test_match_str",
+      "semantic_check": "match_str('is_live', {'is_live': False}) must be false",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "license_verified": true
+    },
+    {
+      "task_id": "real-youtube-dl-10-js-to-json",
+      "bug_id": "10",
+      "baseline_commit": "85d586617750d38d742a24f141b099f6b898d269",
+      "reference_fix_commit": "d305dd73a3d6927f0a2c63d08662a183fa173833",
+      "upstream_test_command": "python -m unittest -q test.test_utils.TestUtil.test_js_to_json_realworld",
+      "semantic_check": "json.loads(js_to_json('\\\"Sandia\\\\u0027s\\\"')) equals the source JSON value",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "license_verified": true
+    },
+    {
+      "task_id": "real-youtube-dl-11-str-to-int",
+      "bug_id": "11",
+      "baseline_commit": "b568561eba6f4aceb87419e21aba11567c5de7da",
+      "reference_fix_commit": "348c6bf1c1a00eec323d6e21ff7b9b12699afe04",
+      "upstream_test_command": "python -m unittest -q test.test_utils.TestUtil.test_str_to_int",
+      "semantic_check": "str_to_int(123) returns integer 123",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "license_verified": true
+    },
+    {
+      "task_id": "real-youtube-dl-12-format-negation",
+      "bug_id": "12",
+      "baseline_commit": "435e382423f860aca82a58d7c3db58cbfa242b40",
+      "reference_fix_commit": "e118a8794ffe5a3a414afd489726f34d753b0b23",
+      "upstream_test_command": "python -m unittest -q test.test_YoutubeDL.TestFormatSelection.test_format_selection_string_ops",
+      "semantic_check": "format_id!=abc-cba selects zxc-cxz from two formats",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "license_verified": true
+    },
+    {
+      "task_id": "real-youtube-dl-13-urljoin-scheme",
+      "bug_id": "13",
+      "baseline_commit": "6945b9e78f38284eb4e440b7badea2fc60b66c2f",
+      "reference_fix_commit": "fad4ceb53404227f471af2f3544c4c14a5df4acb",
+      "upstream_test_command": "python -m unittest -q test.test_utils.TestUtil.test_urljoin",
+      "semantic_check": "urljoin(None, 'rtmp://foo.de') returns the unchanged URL",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "license_verified": true
+    },
+    {
+      "task_id": "real-tqdm-1-enumerate-start",
+      "bug_id": "1",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "8cc777fe8401a05d07f2c97e65d15e4460feab88",
+      "reference_fix_commit": "c0dcf39b046d1b4ff6de14ac99ad9a1b10487512",
+      "license_file": "LICENCE",
+      "license_sha256": {
+        "8cc777fe8401a05d07f2c97e65d15e4460feab88": "1bbf12d09d437844527b3cdaba01d379dac651b5cbb5ebb0d764274684d2680b",
+        "c0dcf39b046d1b4ff6de14ac99ad9a1b10487512": "1bbf12d09d437844527b3cdaba01d379dac651b5cbb5ebb0d764274684d2680b"
+      },
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "baseline_failure": "TypeError: 'int' object is not subscriptable",
+      "python": "3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_contrib.py::test_enumerate"
+    },
+    {
+      "task_id": "real-tqdm-4-scaled-unknown-total",
+      "bug_id": "4",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "03b347646492131d889871939b40457d29147216",
+      "reference_fix_commit": "964dee631d0ed30e2f799b42fc58ba5e73795a08",
+      "license_file": "LICENCE",
+      "license_sha256": {
+        "03b347646492131d889871939b40457d29147216": "1bbf12d09d437844527b3cdaba01d379dac651b5cbb5ebb0d764274684d2680b",
+        "964dee631d0ed30e2f799b42fc58ba5e73795a08": "1bbf12d09d437844527b3cdaba01d379dac651b5cbb5ebb0d764274684d2680b"
+      },
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "baseline_failure": "TypeError: unsupported operand type(s) for *=: 'NoneType' and 'int'",
+      "python": "3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_tqdm.py::test_nototal"
+    },
+    {
+      "task_id": "real-tqdm-5-disabled-total",
+      "bug_id": "5",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "19b08ab34fdbfa0275bc5cb2430436c724c7e759",
+      "reference_fix_commit": "4f340697af69b71850aad496387c9c5aa1904136",
+      "license_file": "LICENCE",
+      "license_sha256": {
+        "19b08ab34fdbfa0275bc5cb2430436c724c7e759": "d95e6fd6c4d66fefd97e4d2af396e0f521c75e0fbd2bb4132f0b5a6d37f74612",
+        "4f340697af69b71850aad496387c9c5aa1904136": "d95e6fd6c4d66fefd97e4d2af396e0f521c75e0fbd2bb4132f0b5a6d37f74612"
+      },
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "baseline_failure": "AttributeError: 'tqdm' object has no attribute 'total'",
+      "python": "3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_tqdm.py::test_bool"
+    },
+    {
+      "task_id": "real-tqdm-8-custom-bar-width",
+      "bug_id": "8",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "08b8ad1ff3bd003ef8309faaa0cc108ffa40317d",
+      "reference_fix_commit": "cae9d139c6df5614be3bf6e25ccbd600ee3286dc",
+      "license_file": "LICENCE",
+      "license_sha256": {
+        "08b8ad1ff3bd003ef8309faaa0cc108ffa40317d": "232ce6a698ba6f06e305ceb51ece90b3601c29674e8d3f646e5593d41cb07e32",
+        "cae9d139c6df5614be3bf6e25ccbd600ee3286dc": "232ce6a698ba6f06e305ceb51ece90b3601c29674e8d3f646e5593d41cb07e32"
+      },
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "baseline_failure": "AssertionError: ' 20%|▏| 20/100 [00:12<00:09,  8.10it/s]'",
+      "python": "3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_tqdm.py::test_format_meter"
+    },
+    {
+      "task_id": "real-pysnooper-3-file-output",
+      "bug_id": "3",
+      "repository": "https://github.com/cool-RR/PySnooper",
+      "baseline_commit": "6e3d797be3fa0a746fb5b1b7c7fea78eb926c208",
+      "reference_fix_commit": "15555ed760000b049aff8fecc79d29339c1224c3",
+      "license_file": "LICENSE",
+      "license_sha256": {
+        "6e3d797be3fa0a746fb5b1b7c7fea78eb926c208": "0c4250d2a9f0e39d024593ede44eb5044e5fbd1175a8962ec9659d8ace34de9e",
+        "15555ed760000b049aff8fecc79d29339c1224c3": "0c4250d2a9f0e39d024593ede44eb5044e5fbd1175a8962ec9659d8ace34de9e"
+      },
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "ancestor_verified": true,
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "baseline_failure": "NameError: name 'output_path' is not defined",
+      "python": "3.7.9",
+      "frozen_environment": "Python 3.7.9; decorator==4.4.2, future==0.18.3, six==1.15.0",
+      "upstream_test_command": "pytest -q -s tests/test_pysnooper.py::test_file_output"
+    }
+  ]
+}

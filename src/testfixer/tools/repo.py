@@ -32,6 +32,8 @@ def _git(repo_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         ["git", "-c", f"safe.directory={repo_root.as_posix()}", *args],
         cwd=repo_root,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         check=False,
         shell=False,
@@ -84,7 +86,7 @@ def search_code(
     if not query:
         return _success([])
     matches: list[dict[str, Any]] = []
-    ignored = {".git", ".venv", ".pytest_cache", "__pycache__"}
+    ignored = {".git", ".venv", ".pytest_cache", "__pycache__", ".testfixer-runs"}
     for path in root.rglob("*"):
         if not path.is_file() or ignored.intersection(path.parts):
             continue

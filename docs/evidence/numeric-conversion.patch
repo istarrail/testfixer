@@ -1,0 +1,13 @@
+diff --git a/src/parser.py b/src/parser.py
+index 9ee945f..409fb9e 100644
+--- a/src/parser.py
++++ b/src/parser.py
+@@ -10,7 +10,7 @@ def parse_integer(value: str | int | None) -> int:
+ 
+ def normalize_numbers(values: list[str | int]) -> list[int]:
+     """Convert numeric strings to integers without losing numeric ordering."""
+-    return sorted(values)  # BUG: mixed str/int input raises TypeError.
++    return sorted(int(value) for value in values)
+ 
+ 
+ def sort_scores(scores: list[int]) -> list[int]:

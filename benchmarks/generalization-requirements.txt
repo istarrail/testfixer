@@ -1,0 +1,7 @@
+docutils==0.16
+lockfile==0.12.2
+pydantic==1.4
+python-daemon==2.1.2
+python-dateutil==2.7.5
+starlette==0.13.2
+tornado==4.5.3

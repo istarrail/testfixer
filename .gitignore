@@ -1,5 +1,8 @@
 .env
+.env.*
+!.env.example
 .venv/
+.npm-cache/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -9,6 +12,7 @@ build/
 runs/
 .testfixer-runs/
 benchmarks/.cache/
+benchmarks/results/
 frontend/node_modules/
 frontend/dist/
 frontend/tsconfig.tsbuildinfo

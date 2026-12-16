@@ -1,0 +1,38 @@
+{
+  "task_id": "synthetic-numeric-conversion",
+  "source": "synthetic",
+  "mode": "L2",
+  "repetition": 1,
+  "status": "verified",
+  "success": true,
+  "attempts": 1,
+  "model_calls": 1,
+  "tool_calls": 0,
+  "total_tokens": 2764,
+  "duration_seconds": 27.62,
+  "full_validation": true,
+  "run_id": "394133029816453bbd634585f185af97",
+  "baseline_failures": [
+    "tests.test_parser::test_empty_input_is_zero[None]",
+    "tests.test_parser::test_empty_input_is_zero[]",
+    "tests.test_parser::test_missing_name_raises_value_error",
+    "tests.test_parser::test_missing_status_defaults_to_pending",
+    "tests.test_parser::test_numeric_strings_are_converted_before_sorting",
+    "tests.test_parser::test_scores_sort_descending"
+  ],
+  "current_failures": [
+    "tests.test_parser::test_empty_input_is_zero[None]",
+    "tests.test_parser::test_empty_input_is_zero[]",
+    "tests.test_parser::test_missing_name_raises_value_error",
+    "tests.test_parser::test_missing_status_defaults_to_pending",
+    "tests.test_parser::test_scores_sort_descending"
+  ],
+  "new_regressions": [],
+  "validation": {
+    "scope": "full_suite",
+    "target_command": "pytest tests/test_parser.py::test_numeric_strings_are_converted_before_sorting -q",
+    "full_command": "pytest -q",
+    "target_passed": true,
+    "full_executed": true
+  }
+}

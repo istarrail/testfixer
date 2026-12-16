@@ -84,7 +84,7 @@ class SentenceTransformerEmbedding:
 
 
 def _git_sha(root: Path) -> str:
-    result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True, capture_output=True, shell=False, check=False)
+    result = subprocess.run(["git", "-c", f"safe.directory={root.as_posix()}", "rev-parse", "HEAD"], cwd=root, text=True, encoding="utf-8", errors="replace", capture_output=True, shell=False, check=False)
     return result.stdout.strip() if result.returncode == 0 else "working-tree"
 
 
@@ -119,7 +119,7 @@ def _line_chunks(text: str, path: str, repo_id: str, commit: str, config: IndexC
         while overlap_start > start and overlap_tokens < config.overlap_tokens:
             overlap_start -= 1
             overlap_tokens += len(_tokens(lines[overlap_start]))
-        start = overlap_start
+        start = max(start + 1, overlap_start)
     return chunks
 
 
@@ -194,19 +194,44 @@ def _snapshot_files(root: Path, commit: str) -> list[tuple[str, str | None, str 
             except (OSError, UnicodeDecodeError) as exc:
                 result.append((relative, None, f"unreadable: {exc}"))
         return result
-    listing = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit], cwd=root, text=True, capture_output=True, shell=False, check=False)
+    git = ["git", "-c", f"safe.directory={root.as_posix()}"]
+    listing = subprocess.run([*git, "ls-tree", "-rlz", commit], cwd=root, capture_output=True, shell=False, check=False)
     if listing.returncode:
-        raise ValueError(f"commit snapshot is unavailable: {listing.stderr.strip()}")
+        raise ValueError(f"commit snapshot is unavailable: {listing.stderr.decode('utf-8', errors='replace').strip()}")
     result = []
-    for relative in listing.stdout.splitlines():
+    selected = []
+    for entry in listing.stdout.split(b"\0"):
+        if not entry:
+            continue
+        metadata, filename = entry.split(b"\t", 1)
+        mode, kind, oid, size = metadata.split()
+        relative = filename.decode("utf-8", errors="replace")
         if not _allowed_source(relative):
             continue
-        blob = subprocess.run(["git", "cat-file", "-s", f"{commit}:{relative}"], cwd=root, text=True, capture_output=True, shell=False, check=False)
-        if blob.returncode or int(blob.stdout.strip() or 0) > 1024 * 1024:
-            result.append((relative, None, "over_1MiB" if blob.returncode == 0 else "unreadable"))
+        if kind != b"blob" or mode == b"120000":
+            result.append((relative, None, "not_regular_file"))
             continue
-        content = subprocess.run(["git", "show", f"{commit}:{relative}"], cwd=root, text=True, capture_output=True, shell=False, check=False)
-        result.append((relative, content.stdout if content.returncode == 0 else None, None if content.returncode == 0 else "unreadable"))
+        if int(size) > 1024 * 1024:
+            result.append((relative, None, "over_1MiB"))
+            continue
+        selected.append((relative, oid))
+    if not selected:
+        return result
+    # One Git process reads every immutable blob; no per-file process launches.
+    batch = subprocess.run([*git, "cat-file", "--batch"], cwd=root,
+                           input=b"".join(oid + b"\n" for _, oid in selected), capture_output=True, check=False)
+    if batch.returncode:
+        raise ValueError(batch.stderr.decode("utf-8", errors="replace"))
+    offset = 0
+    for relative, _ in selected:
+        newline = batch.stdout.index(b"\n", offset)
+        size = int(batch.stdout[offset:newline].split()[-1])
+        content = batch.stdout[newline + 1:newline + 1 + size]
+        offset = newline + size + 2
+        try:
+            result.append((relative, content.decode("utf-8"), None))
+        except UnicodeDecodeError:
+            result.append((relative, None, "non_utf8"))
     return result
 
 

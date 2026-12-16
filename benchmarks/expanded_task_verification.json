@@ -1,0 +1,320 @@
+{
+  "original_manifest_sha256": "dd7c7ab8f5046cb69a7bb4fbaa6409dd2e0cbaefe3e0df1bbbd03186944bbc51",
+  "expanded_manifest_sha256": "ef182c8d167e8f0f20022baefd2604a5385fab55cb31a16154156799ebd96206",
+  "tasks": [
+    {
+      "task_id": "real-tqdm-3-sizeless-bool",
+      "bug_id": "3",
+      "bugsinpy_baseline": "c2599e3cd6087429f48bae34347ec5d2473c8392",
+      "bugsinpy_python": "3.6.9",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "c2599e3cd6087429f48bae34347ec5d2473c8392",
+      "reference_fix_commit": "73962a47026dd980ac0758820efc9c41cbf938e0",
+      "direct_parent_verified": true,
+      "license_file": "LICENCE",
+      "license_verified": true,
+      "license_sha256": {
+        "c2599e3cd6087429f48bae34347ec5d2473c8392": "1bbf12d09d437844527b3cdaba01d379dac651b5cbb5ebb0d764274684d2680b",
+        "73962a47026dd980ac0758820efc9c41cbf938e0": "1bbf12d09d437844527b3cdaba01d379dac651b5cbb5ebb0d764274684d2680b"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "dependency_manifest": "setup.py",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_tqdm.py::test_bool",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "TypeError: 'NoneType' object cannot be interpreted as an integer",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 5,
+          "passed_tests": [
+            "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_format_interval",
+            "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+            "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 5,
+          "passed_tests": [
+            "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_format_interval",
+            "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+            "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-tqdm-6-disabled-iterator",
+      "bug_id": "6",
+      "bugsinpy_baseline": "a4b9c86db548b2d0dbb5af7a6bbdc26ab47e1eec",
+      "bugsinpy_python": "3.6.9",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "a4b9c86db548b2d0dbb5af7a6bbdc26ab47e1eec",
+      "reference_fix_commit": "6dad2e89019317e875c46d5a3a82a811ad6de2f9",
+      "direct_parent_verified": true,
+      "license_file": "LICENCE",
+      "license_verified": true,
+      "license_sha256": {
+        "a4b9c86db548b2d0dbb5af7a6bbdc26ab47e1eec": "d95e6fd6c4d66fefd97e4d2af396e0f521c75e0fbd2bb4132f0b5a6d37f74612",
+        "6dad2e89019317e875c46d5a3a82a811ad6de2f9": "d95e6fd6c4d66fefd97e4d2af396e0f521c75e0fbd2bb4132f0b5a6d37f74612"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "dependency_manifest": "setup.py",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_synchronisation.py::test_imap",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "AttributeError: 'tqdm' object has no attribute 'total'",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 5,
+          "passed_tests": [
+            "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_format_interval",
+            "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+            "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 5,
+          "passed_tests": [
+            "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+            "cross_repo_checks.TqdmContracts.test_format_interval",
+            "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+            "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-tqdm-7-cli-hyphen",
+      "bug_id": "7",
+      "bugsinpy_baseline": "caefe02fd6f3165e5634460ab20caf4c60400120",
+      "bugsinpy_python": "3.6.9",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "caefe02fd6f3165e5634460ab20caf4c60400120",
+      "reference_fix_commit": "4efd35246c924236f34d8130b1055a3c3ba78605",
+      "direct_parent_verified": true,
+      "license_file": "LICENCE",
+      "license_verified": true,
+      "license_sha256": {
+        "caefe02fd6f3165e5634460ab20caf4c60400120": "35996003b9bfedd89c6cfd04ef81bdb96e2f114bd744358e48c2760c2124a83f",
+        "4efd35246c924236f34d8130b1055a3c3ba78605": "35996003b9bfedd89c6cfd04ef81bdb96e2f114bd744358e48c2760c2124a83f"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "dependency_manifest": "setup.py",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_main.py::test_main",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "AssertionError",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 6,
+          "passed_tests": [
+            "cross_repo_checks.TqdmCliContracts.test_active_iteration_preserves_values",
+            "cross_repo_checks.TqdmCliContracts.test_disabled_iteration_preserves_values",
+            "cross_repo_checks.TqdmCliContracts.test_format_interval",
+            "cross_repo_checks.TqdmCliContracts.test_meter_reports_known_total",
+            "cross_repo_checks.TqdmCliContracts.test_option_names_and_values",
+            "cross_repo_checks.TqdmCliContracts.test_sized_active_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 6,
+          "passed_tests": [
+            "cross_repo_checks.TqdmCliContracts.test_active_iteration_preserves_values",
+            "cross_repo_checks.TqdmCliContracts.test_disabled_iteration_preserves_values",
+            "cross_repo_checks.TqdmCliContracts.test_format_interval",
+            "cross_repo_checks.TqdmCliContracts.test_meter_reports_known_total",
+            "cross_repo_checks.TqdmCliContracts.test_option_names_and_values",
+            "cross_repo_checks.TqdmCliContracts.test_sized_active_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-tqdm-9-si-boundary",
+      "bug_id": "9",
+      "bugsinpy_baseline": "9da1d5d116aec7a23d8f6dc22d5e23ecb1c40a7c",
+      "bugsinpy_python": "3.6.9",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "repository": "https://github.com/tqdm/tqdm",
+      "baseline_commit": "9da1d5d116aec7a23d8f6dc22d5e23ecb1c40a7c",
+      "reference_fix_commit": "d877c1dfb4739852105f7b967a8fceb869ac5042",
+      "direct_parent_verified": true,
+      "license_file": "LICENSE",
+      "license_verified": true,
+      "license_sha256": {
+        "9da1d5d116aec7a23d8f6dc22d5e23ecb1c40a7c": "8a81e6927adb948c4036e479f7a5996f6dcf1f75b58c48737e2e66461ec25e11",
+        "d877c1dfb4739852105f7b967a8fceb869ac5042": "8a81e6927adb948c4036e479f7a5996f6dcf1f75b58c48737e2e66461ec25e11"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; stdlib-only semantic and offline regression checks",
+      "dependency_manifest": "setup.py",
+      "upstream_test_command": "python3 -m pytest tqdm/tests/tests_tqdm.py::test_si_format\npython3 -m pytest tqdm/tests/tests_tqdm.py::test_update",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "AssertionError",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 3,
+          "passed_tests": [
+            "cross_repo_checks.TqdmLegacyContracts.test_iteration",
+            "cross_repo_checks.TqdmLegacyContracts.test_si_away_from_boundary",
+            "cross_repo_checks.TqdmLegacyContracts.test_sized_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 3,
+          "passed_tests": [
+            "cross_repo_checks.TqdmLegacyContracts.test_iteration",
+            "cross_repo_checks.TqdmLegacyContracts.test_si_away_from_boundary",
+            "cross_repo_checks.TqdmLegacyContracts.test_sized_iterable"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "tqdm-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-pysnooper-2-custom-repr",
+      "bug_id": "2",
+      "bugsinpy_baseline": "e21a31162f4c54be693d8ca8260e42393b39abd3",
+      "bugsinpy_python": "3.8.1",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "repository": "https://github.com/cool-RR/PySnooper",
+      "baseline_commit": "81868cd0ba676035172a2ad493253c8c6ac9b4d4",
+      "reference_fix_commit": "814abc34a098c1b98cb327105ac396f985d2413e",
+      "direct_parent_verified": true,
+      "license_file": "LICENSE",
+      "license_verified": true,
+      "license_sha256": {
+        "81868cd0ba676035172a2ad493253c8c6ac9b4d4": "5db83d6347f7e52946b736c71d0d59bb80c8a4485fcfa0a5140bdd839152be88",
+        "814abc34a098c1b98cb327105ac396f985d2413e": "5db83d6347f7e52946b736c71d0d59bb80c8a4485fcfa0a5140bdd839152be88"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; decorator==4.4.2, future==0.18.3, six==1.15.0",
+      "dependency_manifest": "requirements.txt",
+      "upstream_test_command": "pytest -q -s tests/test_pysnooper.py::test_custom_repr_single",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "TypeError: cannot unpack non-iterable type object",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 3,
+          "passed_tests": [
+            "cross_repo_checks.PySnooperContracts.test_exception_propagates",
+            "cross_repo_checks.PySnooperContracts.test_prefix",
+            "cross_repo_checks.PySnooperContracts.test_stream_output"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "pysnooper-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 3,
+          "passed_tests": [
+            "cross_repo_checks.PySnooperContracts.test_exception_propagates",
+            "cross_repo_checks.PySnooperContracts.test_prefix",
+            "cross_repo_checks.PySnooperContracts.test_stream_output"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "pysnooper-offline-v1"
+        },
+        "error": null
+      }
+    }
+  ]
+}

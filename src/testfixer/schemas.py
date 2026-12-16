@@ -27,12 +27,13 @@ class Diagnostic(BaseModel):
 class PatchProposal(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    diff: str = Field(min_length=1, description="A bounded unified diff")
+    diff: str = Field(min_length=1, description="A bounded unified diff with correct hunk counts and three unchanged context lines before and after each change (except at actual file boundaries). End the diff with a newline. Copy source text exactly; do not omit context or abbreviate with ellipses.")
     evidence: list[Evidence] = Field(default_factory=list, max_length=20)
     rationale: str = Field(min_length=1, max_length=4000)
 
 
 class ToolCall(BaseModel):
+    id: str | None = None
     name: str = Field(min_length=1)
     arguments: dict[str, Any]
 

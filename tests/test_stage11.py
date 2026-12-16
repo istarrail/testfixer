@@ -34,3 +34,22 @@ def test_apply_requires_explicit_confirmation(monkeypatch, tmp_path):
     response = client.post("/api/runs", json={"repo_path": str(tmp_path), "test_command": "pytest tests -q", "dry_run": False})
     assert response.status_code == 400
     assert "confirm_apply" in response.text
+
+
+def test_benchmark_endpoint_has_explicit_empty_state(monkeypatch, tmp_path):
+    monkeypatch.setattr(api, "RUN_ROOT", tmp_path)
+    client = TestClient(api.app)
+    response = client.get("/api/benchmark")
+    assert response.status_code == 200
+    assert response.json()["available"] is False
+
+
+def test_benchmark_endpoint_reads_summary(monkeypatch, tmp_path):
+    root = tmp_path / "results"
+    root.mkdir()
+    (root / "summary.json").write_text(json.dumps({"runs": 15, "by_mode": {"L0": {"success_rate": 0.5}}}), encoding="utf-8")
+    monkeypatch.setenv("TESTFIXER_BENCHMARK_ROOT", str(root))
+    client = TestClient(api.app)
+    payload = client.get("/api/benchmark").json()
+    assert payload["available"] is True
+    assert payload["summary"]["runs"] == 15

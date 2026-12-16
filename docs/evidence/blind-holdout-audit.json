@@ -1,0 +1,462 @@
+{
+  "planned_runs": 24,
+  "issues": [],
+  "prompt_markers": {},
+  "by_mode": {
+    "L2-RAG": {
+      "n": 12,
+      "successes": 12,
+      "complete_usage": 12,
+      "model_calls": 24,
+      "tokens": 92452,
+      "avg_tokens": 7704,
+      "avg_prompt_tokens": 7231,
+      "avg_first_request_prompt_tokens": 2806,
+      "avg_s": 66.55,
+      "med_s": 59.99,
+      "evidence_hit": 12,
+      "patch_hit": 12,
+      "regressions": 0,
+      "statuses": {
+        "benchmark_verified": 12
+      },
+      "tool_counts": {
+        "read_file": 7,
+        "retrieve_code": 3,
+        "search_code": 2
+      },
+      "retrieval_decisions": {}
+    },
+    "L2-RAG-adaptive": {
+      "n": 12,
+      "successes": 12,
+      "complete_usage": 12,
+      "model_calls": 27,
+      "tokens": 65610,
+      "avg_tokens": 5468,
+      "avg_prompt_tokens": 4994,
+      "avg_first_request_prompt_tokens": 1531,
+      "avg_s": 64.53,
+      "med_s": 59.1,
+      "evidence_hit": 12,
+      "patch_hit": 12,
+      "regressions": 0,
+      "statuses": {
+        "benchmark_verified": 12
+      },
+      "tool_counts": {
+        "read_file": 13,
+        "retrieve_code": 2
+      },
+      "retrieval_decisions": {
+        "skipped": 12
+      }
+    }
+  },
+  "by_repository": {
+    "fastapi": {
+      "L2-RAG": {
+        "n": 6,
+        "successes": 6,
+        "complete_usage": 6,
+        "model_calls": 17,
+        "tokens": 67083,
+        "avg_tokens": 11180,
+        "avg_prompt_tokens": 10611,
+        "avg_first_request_prompt_tokens": 2462,
+        "avg_s": 79.19,
+        "med_s": 74.53,
+        "evidence_hit": 6,
+        "patch_hit": 6,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 6
+        },
+        "tool_counts": {
+          "retrieve_code": 3,
+          "read_file": 6,
+          "search_code": 2
+        },
+        "retrieval_decisions": {}
+      },
+      "L2-RAG-adaptive": {
+        "n": 6,
+        "successes": 6,
+        "complete_usage": 6,
+        "model_calls": 13,
+        "tokens": 30198,
+        "avg_tokens": 5033,
+        "avg_prompt_tokens": 4518,
+        "avg_first_request_prompt_tokens": 1450,
+        "avg_s": 73.21,
+        "med_s": 74.71,
+        "evidence_hit": 6,
+        "patch_hit": 6,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 6
+        },
+        "tool_counts": {
+          "read_file": 6,
+          "retrieve_code": 1
+        },
+        "retrieval_decisions": {
+          "skipped": 6
+        }
+      }
+    },
+    "luigi": {
+      "L2-RAG": {
+        "n": 6,
+        "successes": 6,
+        "complete_usage": 6,
+        "model_calls": 7,
+        "tokens": 25369,
+        "avg_tokens": 4228,
+        "avg_prompt_tokens": 3851,
+        "avg_first_request_prompt_tokens": 3150,
+        "avg_s": 53.91,
+        "med_s": 54.53,
+        "evidence_hit": 6,
+        "patch_hit": 6,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 6
+        },
+        "tool_counts": {
+          "read_file": 1
+        },
+        "retrieval_decisions": {}
+      },
+      "L2-RAG-adaptive": {
+        "n": 6,
+        "successes": 6,
+        "complete_usage": 6,
+        "model_calls": 14,
+        "tokens": 35412,
+        "avg_tokens": 5902,
+        "avg_prompt_tokens": 5470,
+        "avg_first_request_prompt_tokens": 1612,
+        "avg_s": 55.85,
+        "med_s": 56.75,
+        "evidence_hit": 6,
+        "patch_hit": 6,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 6
+        },
+        "tool_counts": {
+          "read_file": 7,
+          "retrieve_code": 1
+        },
+        "retrieval_decisions": {
+          "skipped": 6
+        }
+      }
+    }
+  },
+  "by_task": {
+    "holdout-fastapi-03": {
+      "L2-RAG": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 14,
+        "tokens": 60184,
+        "avg_tokens": 20061,
+        "avg_prompt_tokens": 19319,
+        "avg_first_request_prompt_tokens": 3020,
+        "avg_s": 92.62,
+        "med_s": 96.14,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {
+          "retrieve_code": 3,
+          "read_file": 6,
+          "search_code": 2
+        },
+        "retrieval_decisions": {}
+      },
+      "L2-RAG-adaptive": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 7,
+        "tokens": 18686,
+        "avg_tokens": 6229,
+        "avg_prompt_tokens": 5671,
+        "avg_first_request_prompt_tokens": 1585,
+        "avg_s": 76.92,
+        "med_s": 78.16,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {
+          "read_file": 3,
+          "retrieve_code": 1
+        },
+        "retrieval_decisions": {
+          "skipped": 3
+        }
+      }
+    },
+    "holdout-fastapi-07": {
+      "L2-RAG": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 3,
+        "tokens": 6899,
+        "avg_tokens": 2300,
+        "avg_prompt_tokens": 1904,
+        "avg_first_request_prompt_tokens": 1904,
+        "avg_s": 65.76,
+        "med_s": 64.93,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {},
+        "retrieval_decisions": {}
+      },
+      "L2-RAG-adaptive": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 6,
+        "tokens": 11512,
+        "avg_tokens": 3837,
+        "avg_prompt_tokens": 3364,
+        "avg_first_request_prompt_tokens": 1316,
+        "avg_s": 69.5,
+        "med_s": 73.63,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {
+          "read_file": 3
+        },
+        "retrieval_decisions": {
+          "skipped": 3
+        }
+      }
+    },
+    "holdout-luigi-03": {
+      "L2-RAG": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 3,
+        "tokens": 10871,
+        "avg_tokens": 3624,
+        "avg_prompt_tokens": 3247,
+        "avg_first_request_prompt_tokens": 3247,
+        "avg_s": 55.01,
+        "med_s": 55.33,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {},
+        "retrieval_decisions": {}
+      },
+      "L2-RAG-adaptive": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 4,
+        "tokens": 8185,
+        "avg_tokens": 2728,
+        "avg_prompt_tokens": 2343,
+        "avg_first_request_prompt_tokens": 1610,
+        "avg_s": 56.16,
+        "med_s": 56.91,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {
+          "read_file": 1
+        },
+        "retrieval_decisions": {
+          "skipped": 3
+        }
+      }
+    },
+    "holdout-luigi-06": {
+      "L2-RAG": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 4,
+        "tokens": 14498,
+        "avg_tokens": 4833,
+        "avg_prompt_tokens": 4456,
+        "avg_first_request_prompt_tokens": 3052,
+        "avg_s": 52.81,
+        "med_s": 53.07,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {
+          "read_file": 1
+        },
+        "retrieval_decisions": {}
+      },
+      "L2-RAG-adaptive": {
+        "n": 3,
+        "successes": 3,
+        "complete_usage": 3,
+        "model_calls": 10,
+        "tokens": 27227,
+        "avg_tokens": 9076,
+        "avg_prompt_tokens": 8598,
+        "avg_first_request_prompt_tokens": 1613,
+        "avg_s": 55.54,
+        "med_s": 56.6,
+        "evidence_hit": 3,
+        "patch_hit": 3,
+        "regressions": 0,
+        "statuses": {
+          "benchmark_verified": 3
+        },
+        "tool_counts": {
+          "read_file": 6,
+          "retrieve_code": 1
+        },
+        "retrieval_decisions": {
+          "skipped": 3
+        }
+      }
+    }
+  },
+  "by_pair": [
+    {
+      "task": "holdout-luigi-03",
+      "repetition": 1,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": -1540,
+      "first_prompt_tokens_delta": -1637,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-luigi-03",
+      "repetition": 2,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": 566,
+      "first_prompt_tokens_delta": -1637,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-luigi-03",
+      "repetition": 3,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": -1712,
+      "first_prompt_tokens_delta": -1637,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-luigi-06",
+      "repetition": 1,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": 4486,
+      "first_prompt_tokens_delta": -1439,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-luigi-06",
+      "repetition": 2,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": 4,
+      "first_prompt_tokens_delta": -1439,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-luigi-06",
+      "repetition": 3,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": 8239,
+      "first_prompt_tokens_delta": -1439,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-fastapi-03",
+      "repetition": 1,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": -3069,
+      "first_prompt_tokens_delta": -1435,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-fastapi-03",
+      "repetition": 2,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": -17028,
+      "first_prompt_tokens_delta": -1435,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-fastapi-03",
+      "repetition": 3,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": -21401,
+      "first_prompt_tokens_delta": -1435,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-fastapi-07",
+      "repetition": 1,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": 4105,
+      "first_prompt_tokens_delta": -588,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-fastapi-07",
+      "repetition": 2,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": 1064,
+      "first_prompt_tokens_delta": -588,
+      "both_verified": true
+    },
+    {
+      "task": "holdout-fastapi-07",
+      "repetition": 3,
+      "fixed_status": "benchmark_verified",
+      "adaptive_status": "benchmark_verified",
+      "tokens_delta": -556,
+      "first_prompt_tokens_delta": -588,
+      "both_verified": true
+    }
+  ]
+}

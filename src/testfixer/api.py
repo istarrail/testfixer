@@ -13,15 +13,16 @@ from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from testfixer.agent import AgentBudget, DiagnosticAgent, RepairAgent
+from testfixer.agent import AgentBudget, RepairAgent, create_diagnostic_agent
 from testfixer.llm import OpenAICompatibleClient, ModelConfigurationError
 from testfixer.policy import PolicyError, validate_repo_path
-from testfixer.tools.testing import TestCommandError, validate_test_command
+from testfixer.tools.testing import TestCommandError, validate_test_command, validate_full_test_command
 
 
 class RunCreate(BaseModel):
     repo_path: str
     test_command: str = "pytest tests -q"
+    full_test_command: str | None = None
     task: str = "Repair failing tests"
     mode: str = Field("L0", pattern="^(L0|L1|L1-RAG|L2|L2-RAG)$")
     dry_run: bool = True
@@ -35,6 +36,11 @@ class RunCreate(BaseModel):
 
 RUN_ROOT = Path(os.getenv("TESTFIXER_RUN_ROOT", Path(__file__).resolve().parents[2])).resolve()
 app = FastAPI(title="TestFixer Workbench", version="0.11.0")
+
+
+def _benchmark_root() -> Path:
+    configured = os.getenv("TESTFIXER_BENCHMARK_ROOT")
+    return Path(configured).expanduser().resolve() if configured else (RUN_ROOT / "benchmarks" / "results")
 
 
 def _run_roots() -> list[Path]:
@@ -151,6 +157,8 @@ def _validate_request(request: RunCreate) -> Path:
     try:
         repo = validate_repo_path(request.repo_path)
         validate_test_command(request.test_command)
+        if request.full_test_command:
+            validate_full_test_command(request.full_test_command)
     except (PolicyError, TestCommandError) as exc:
         raise HTTPException(400, str(exc)) from exc
     if request.dry_run is False and not request.confirm_apply:
@@ -161,9 +169,9 @@ def _validate_request(request: RunCreate) -> Path:
 async def _execute(request: RunCreate, repo: Path, run_id: str) -> None:
     try:
         client = OpenAICompatibleClient()
-        agent = DiagnosticAgent(client, repo_path=repo)
+        agent = await asyncio.to_thread(create_diagnostic_agent, client, repo, request.mode)
         runner = RepairAgent(agent, budget=AgentBudget(max_rounds=request.max_rounds, max_tool_calls=request.max_tool_calls, max_tokens=request.max_tokens, max_seconds=request.max_seconds))
-        await asyncio.to_thread(runner.run, task=request.task, test_command=request.test_command, target_test=request.target_test, mode=request.mode, dry_run=request.dry_run, run_id=run_id, run_artifact_root=RUN_ROOT)
+        await asyncio.to_thread(runner.run, task=request.task, test_command=request.test_command, full_test_command=request.full_test_command, target_test=request.target_test, mode=request.mode, dry_run=request.dry_run, run_id=run_id, run_artifact_root=RUN_ROOT)
     except Exception as exc:
         # Preserve a visible error artifact even when model configuration is absent.
         directory = RUN_ROOT / "runs" / run_id
@@ -183,3 +191,13 @@ async def create_run(request: RunCreate) -> dict[str, Any]:
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/benchmark")
+def benchmark_summary() -> dict[str, Any]:
+    """Expose the latest offline benchmark aggregate without inventing results."""
+    root = _benchmark_root()
+    summary = _read_json(root / "summary.json")
+    if not isinstance(summary, dict):
+        return {"available": False, "root": str(root), "reason": "no benchmark results"}
+    return {"available": True, "root": str(root), "summary": summary}

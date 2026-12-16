@@ -1,0 +1,198 @@
+{
+  "image_id": "sha256:ea588be888a74c5e7901bac246e0578941762f79fc3341b6bd176fd35b1fe330",
+  "tasks": [
+    {
+      "task_id": "holdout-tornado-06",
+      "repository": "https://github.com/tornadoweb/tornado",
+      "license": "Apache-2.0",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 6,
+      "bugsinpy_python": "3.7.0",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "fb74e4816ccfa7fc6a7abd8c8aab1f415cfc1b13",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 85, in closed_event_loops\n    assert native_loop not in IOLoop._ioloop_for_asyncio\nAssertionError\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "tornado-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "2905ee4fb3c283d40b10f609359e189c83a0dc06",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "tornado-offline-v1"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "task_id": "holdout-tornado-07",
+      "repository": "https://github.com/tornadoweb/tornado",
+      "license": "Apache-2.0",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 7,
+      "bugsinpy_python": "3.7.0",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "fa3409179588536f2f743d16e537f6f9827fa92f",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 97, in await_executor_result\n    assert loop.run_sync(calculate, timeout=2) == 16\n  File \"tornado/ioloop.py\", line 501, in run_sync\n    return future_cell[0].result()\n  File \"tornado/concurrent.py\", line 238, in result\n    raise_exc_info(self._exc_info)\n  File \"<string>\", line 4, in raise_exc_info\n  File \"tornado/gen.py\", line 303, in wrapper\n    yielded = next(result)\n  File \"<string>\", line 6, in _wrap_awaitable\n  File \"/harness/holdout_checks.py\", line 94, in calculate\n    return await loop.run_in_executor(None, pow, 2, 4)\nTypeError: object Future can't be used in 'await' expression\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "tornado-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "a3b44cd701e0e82693363701bc0346b0125d2362",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "tornado-offline-v1"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "task_id": "holdout-cookiecutter-04",
+      "repository": "https://github.com/cookiecutter/cookiecutter",
+      "license": "BSD-3-Clause",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 4,
+      "bugsinpy_python": "3.6.9",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "9568ab6ecd2d6836646006c59473c4a4ac0dee04",
+        "license_sha256": "31f691f875aa4ccfbd491b1dc3bf0f2f44e48c53ec573c4eaae79a9afedae7cf",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 173, in failed_hook\n    raise AssertionError(\"A nonzero exit must raise a hook failure\")\nAssertionError: A nonzero exit must raise a hook failure\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 2,
+            "passed_tests": [
+              "holdout_checks.LegacyCookiecutterContracts.test_context_without_hook",
+              "holdout_checks.LegacyCookiecutterContracts.test_successful_script"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "cookiecutter-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "457a1a4e862aab4102b644ff1d2b2e2b5a766b3c",
+        "license_sha256": "31f691f875aa4ccfbd491b1dc3bf0f2f44e48c53ec573c4eaae79a9afedae7cf",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 2,
+            "passed_tests": [
+              "holdout_checks.LegacyCookiecutterContracts.test_context_without_hook",
+              "holdout_checks.LegacyCookiecutterContracts.test_successful_script"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "cookiecutter-offline-v1"
+          },
+          "error": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "prior_manifest_sha256": "ef182c8d167e8f0f20022baefd2604a5385fab55cb31a16154156799ebd96206",
+  "expanded_manifest_sha256": "2c89e0e3296a42181719d17ab5ebd5881309c0ca91fc2e5a338574703968c1fa",
+  "tasks": [
+    {
+      "task_id": "real-black-4-leading-backslash",
+      "bug_id": "4",
+      "repository": "https://github.com/psf/black",
+      "baseline_commit": "65ea568e3301951f26e0e3b98f6d5dc80132e917",
+      "reference_fix_commit": "c7495b9aa098ef7a358fc74556359d21c6a4ba11",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "bugsinpy_python": "3.8.3",
+      "upstream_test_command": "python -m unittest -q tests.test_black.BlackTestCase.test_beginning_backslash",
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "license_file": "LICENSE",
+      "license_sha256": {
+        "65ea568e3301951f26e0e3b98f6d5dc80132e917": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00",
+        "c7495b9aa098ef7a358fc74556359d21c6a4ba11": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; Windows wheels pinned by benchmarks/black-requirements.txt",
+      "dependency_lock_sha256": "18ca43a033e8f726313cdab4ade16fe4f0929a3ab6159abcf01d7152a4a81635",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "AssertionError",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-black-5-single-argument-comma",
+      "bug_id": "5",
+      "repository": "https://github.com/psf/black",
+      "baseline_commit": "1bbb01b854d168d76ebe4bf78961c2152ae075d9",
+      "reference_fix_commit": "9394de150ebf0adc426523f46dc08e8b2b2b0b63",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "bugsinpy_python": "3.8.3",
+      "upstream_test_command": "python -m unittest -q tests.test_black.BlackTestCase.test_function_trailing_comma",
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "license_file": "LICENSE",
+      "license_sha256": {
+        "1bbb01b854d168d76ebe4bf78961c2152ae075d9": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00",
+        "9394de150ebf0adc426523f46dc08e8b2b2b0b63": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; Windows wheels pinned by benchmarks/black-requirements.txt",
+      "dependency_lock_sha256": "18ca43a033e8f726313cdab4ade16fe4f0929a3ab6159abcf01d7152a4a81635",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "AssertionError: 'def f(a,):\\n    ...\\n'",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-black-7-tuple-assignment",
+      "bug_id": "7",
+      "repository": "https://github.com/psf/black",
+      "baseline_commit": "18119d38466652ae818436cb497f601294ed4558",
+      "reference_fix_commit": "de806405d2934b629d67e2a6317ad7e826765a20",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "bugsinpy_python": "3.8.3",
+      "upstream_test_command": "python -m unittest -q tests.test_black.BlackTestCase.test_tuple_assign",
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "license_file": "LICENSE",
+      "license_sha256": {
+        "18119d38466652ae818436cb497f601294ed4558": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00",
+        "de806405d2934b629d67e2a6317ad7e826765a20": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; Windows wheels pinned by benchmarks/black-requirements.txt",
+      "dependency_lock_sha256": "18ca43a033e8f726313cdab4ade16fe4f0929a3ab6159abcf01d7152a4a81635",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "AssertionError: 'very_long_first_target_name, very_long_second_target_name, very_long_third_target_name, very_long_fourth_target_name = (\\n    1,\\n    2,\\n    3,\\n    4,\\n)\\n'",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-black-8-import-comment",
+      "bug_id": "8",
+      "repository": "https://github.com/psf/black",
+      "baseline_commit": "e6ddb68c786256e1cb0c76b42d10c212ef34cb2a",
+      "reference_fix_commit": "6b994fdb8ab70ce4c2eafb8f2f0ff2648f3ff1ef",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "bugsinpy_python": "3.8.3",
+      "upstream_test_command": "python -m unittest -q tests.test_black.BlackTestCase.test_comments7",
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "license_file": "LICENSE",
+      "license_sha256": {
+        "e6ddb68c786256e1cb0c76b42d10c212ef34cb2a": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00",
+        "6b994fdb8ab70ce4c2eafb8f2f0ff2648f3ff1ef": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; Windows wheels pinned by benchmarks/black-requirements.txt",
+      "dependency_lock_sha256": "18ca43a033e8f726313cdab4ade16fe4f0929a3ab6159abcf01d7152a4a81635",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "AssertionError: 'from .config import (\\n    Any,\\n    Bool,\\n    ConfigType,\\n    ConfigTypeAttributes,\\n    Int,\\n    no_comma_here_yet\\n    #  and some comments,\\n    #  resolve_to_config_type,\\n    #  DEFAULT_TYPE_ATTRIBUTES,\\n    ,\\n)\\n'",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "real-black-9-python2-print",
+      "bug_id": "9",
+      "repository": "https://github.com/psf/black",
+      "baseline_commit": "026c81b83454f176a9f9253cbfb70be2c159d822",
+      "reference_fix_commit": "d6db1c12a8e14833fe22da377cddc2bd1f43dc14",
+      "bugsinpy_metadata_commit": "11c5f1eea954a42132cfd06bf257766a7963e0fd",
+      "bugsinpy_python": "3.8.3",
+      "upstream_test_command": "python -m unittest -q tests.test_black.BlackTestCase.test_python2_print_function",
+      "direct_parent_verified": true,
+      "license_verified": true,
+      "license_file": "LICENSE",
+      "license_sha256": {
+        "026c81b83454f176a9f9253cbfb70be2c159d822": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00",
+        "d6db1c12a8e14833fe22da377cddc2bd1f43dc14": "9c0428f0c3b4779850cf5bd96e11aaa8afc72d4a86d4a36223d7aba2e58d6e00"
+      },
+      "python": "Python 3.7.9",
+      "frozen_environment": "Python 3.7.9; Windows wheels pinned by benchmarks/black-requirements.txt",
+      "dependency_lock_sha256": "18ca43a033e8f726313cdab4ade16fe4f0929a3ab6159abcf01d7152a4a81635",
+      "parent_exit_code": 1,
+      "fix_exit_code": 0,
+      "baseline_failure": "black.InvalidInput: Cannot parse: 6:13: print(a, file=sys.stderr)",
+      "baseline_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      },
+      "reference_regression": {
+        "status": "passed",
+        "data": {
+          "executed": 4,
+          "passed_tests": [
+            "black_checks.BlackContracts.test_assignment",
+            "black_checks.BlackContracts.test_collection",
+            "black_checks.BlackContracts.test_inline_comment",
+            "black_checks.BlackContracts.test_single_line_import"
+          ],
+          "failed_tests": [],
+          "error_tests": [],
+          "skipped_tests": [],
+          "details": {},
+          "exit_code": 0,
+          "suite": "black-offline-v1"
+        },
+        "error": null
+      }
+    }
+  ]
+}

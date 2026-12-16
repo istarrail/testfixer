@@ -92,3 +92,44 @@ def test_repair_run_passes_history_diff_and_creates_prompt_archive(tmp_path, mon
     assert agent.received["current_diff"] == "existing diff"
     assert agent.received["history"] == []
     assert Path(state.report["prompt_dir"]).is_dir()
+
+
+def test_compact_profile_preserves_tool_pairs_and_reopens_summarized_source():
+    client = SimpleNamespace()
+    calls = []
+    executions = []
+    names = iter(["first.py", "second.py", "third.py", "first.py", None])
+
+    def complete(messages, **kwargs):
+        calls.append(messages)
+        requested = next(names)
+        if requested is not None:
+            return ModelResponse(status="success", duration_seconds=0, tool_calls=[
+                {"name": "read_file", "arguments": {"path": requested}}
+            ])
+        return ModelResponse(status="success", duration_seconds=0,
+                             patch=PatchProposal(diff="diff", evidence=[], rationale="fix"))
+
+    def execute(name, arguments):
+        path = arguments["path"]
+        executions.append(path)
+        return {"status": "success", "data": {"path": path, "start_line": 1, "end_line": 1,
+                "lines": [{"line": 1, "text": f"def {Path(path).stem}(): pass"}]}}
+
+    client.complete = complete
+    agent = DiagnosticAgent(client, tool_executor=execute, context_policy=ContextPolicy(profile="compact"))
+    result = agent.diagnose_once(task="fix", test_command="pytest", mode="L2",
+        test_result={"status": "test_failed", "data": {"stderr": "old log " * 3000 + "LATEST_FAILURE",
+                     "testcases": [{"traceback": "DUPLICATE_LOG"}]}})
+    assert result.status == "success"
+    assert executions == ["first.py", "second.py", "third.py", "first.py"]
+    for messages in calls:
+        requests = [call["id"] for message in messages for call in message.get("tool_calls", [])]
+        replies = [message["tool_call_id"] for message in messages if message["role"] == "tool"]
+        assert requests == replies
+        assert len(requests) <= 2
+    compressed = json.dumps(calls[3])
+    assert "earlier_tool_lookups" in compressed
+    assert "def first()" not in compressed
+    assert "LATEST_FAILURE" in compressed and "DUPLICATE_LOG" not in compressed
+    assert "def first()" in json.dumps(calls[-1])

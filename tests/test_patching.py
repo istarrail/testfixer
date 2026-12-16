@@ -48,6 +48,27 @@ def test_revert_refuses_post_apply_user_edit(tmp_path):
     assert reverted["error"]["code"] == "REVERT_CONFLICT"
 
 
+def test_patch_preflight_does_not_copy_unrelated_fixtures(tmp_path, monkeypatch):
+    from testfixer.tools import patching
+
+    repo = init_repo(tmp_path)
+    fixture = repo / "unrelated" / "deep" / "fixture.txt"
+    fixture.parent.mkdir(parents=True)
+    fixture.write_text("unrelated fixture", encoding="utf-8")
+    original_copytree = patching.shutil.copytree
+
+    def copy_tree(source, destination, *args, **kwargs):
+        if source == repo:
+            raise OSError("This unrelated fixture exceeds the destination path limit")
+        return original_copytree(source, destination, *args, **kwargs)
+
+    monkeypatch.setattr(patching.shutil, "copytree", copy_tree)
+    result = apply_patch(repo, PATCH)
+    assert result["status"] == "success", result
+    assert (repo / "src" / "sample.py").read_text() == "value = 2\n"
+    assert fixture.read_text() == "unrelated fixture"
+
+
 def test_patch_limits_and_crlf(tmp_path):
     repo = init_repo(tmp_path)
     (repo / "src" / "sample.py").write_bytes(b"value = 1\r\n")
@@ -63,7 +84,23 @@ def test_drifted_hunk_is_rejected_without_modification(tmp_path):
     (repo / "src" / "sample.py").write_text("value = 9\n", encoding="utf-8")
     result = apply_patch(repo, PATCH)
     assert result["status"] == "error"
+    hunk = result["data"]["hunk"]
+    assert hunk["path"] == "src/sample.py"
+    assert "-value = 1" in hunk["expected"]
+    assert {"line": 1, "text": "value = 9"} in hunk["actual"]
     assert (repo / "src" / "sample.py").read_text() == "value = 9\n"
+
+
+def test_apply_recounts_single_file_hunk_then_checks_source(tmp_path):
+    repo = init_repo(tmp_path)
+    invalid_count = PATCH.replace("@@ -1 +1 @@", "@@ -1,5 +1,5 @@")
+    applied = apply_patch(repo, invalid_count)
+    assert applied["status"] == "success"
+    assert applied["data"]["hunk_counts_recomputed"] is True
+    assert (repo / "src" / "sample.py").read_text() == "value = 2\n"
+    assert apply_patch(repo, invalid_count)["error"]["code"] == "PATCH_APPLY_FAILED"
+    unauthorized = invalid_count.replace("src/sample.py", "../outside.py")
+    assert apply_patch(repo, unauthorized)["status"] == "error"
 
 
 def test_lf_patch_applies_without_windows_newline_conversion(tmp_path):

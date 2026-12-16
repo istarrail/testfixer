@@ -1,0 +1,1344 @@
+[
+  {
+    "task_id": "real-youtube-dl-1-match-str-bool",
+    "commit": "99036a1298089068dcf80c0985bfcc3f8c24f281",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-1-match-str-bool",
+    "commit": "1cc47c667419e0eadc0a6989256ab7b276852adf",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-10-js-to-json",
+    "commit": "85d586617750d38d742a24f141b099f6b898d269",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-10-js-to-json",
+    "commit": "d305dd73a3d6927f0a2c63d08662a183fa173833",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-11-str-to-int",
+    "commit": "b568561eba6f4aceb87419e21aba11567c5de7da",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-11-str-to-int",
+    "commit": "348c6bf1c1a00eec323d6e21ff7b9b12699afe04",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-12-format-negation",
+    "commit": "435e382423f860aca82a58d7c3db58cbfa242b40",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-12-format-negation",
+    "commit": "e118a8794ffe5a3a414afd489726f34d753b0b23",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-13-urljoin-scheme",
+    "commit": "6945b9e78f38284eb4e440b7badea2fc60b66c2f",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-13-urljoin-scheme",
+    "commit": "fad4ceb53404227f471af2f3544c4c14a5df4acb",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "__main__.UtilityContracts.test_absolute_http_url",
+      "__main__.UtilityContracts.test_empty_url",
+      "__main__.UtilityContracts.test_format_best",
+      "__main__.UtilityContracts.test_format_equality",
+      "__main__.UtilityContracts.test_format_extension",
+      "__main__.UtilityContracts.test_js_boolean_and_null",
+      "__main__.UtilityContracts.test_js_object_literal",
+      "__main__.UtilityContracts.test_js_quoted_comment_marker",
+      "__main__.UtilityContracts.test_metadata_number_filter",
+      "__main__.UtilityContracts.test_metadata_presence",
+      "__main__.UtilityContracts.test_metadata_string_filter",
+      "__main__.UtilityContracts.test_numeric_grouping",
+      "__main__.UtilityContracts.test_numeric_null",
+      "__main__.UtilityContracts.test_numeric_sign",
+      "__main__.UtilityContracts.test_protocol_relative_url",
+      "__main__.UtilityContracts.test_relative_url"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-1-enumerate-start",
+    "commit": "8cc777fe8401a05d07f2c97e65d15e4460feab88",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmEnumerateContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmEnumerateContracts.test_default_start",
+      "cross_repo_checks.TqdmEnumerateContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmEnumerateContracts.test_format_interval",
+      "cross_repo_checks.TqdmEnumerateContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmEnumerateContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-1-enumerate-start",
+    "commit": "c0dcf39b046d1b4ff6de14ac99ad9a1b10487512",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmEnumerateContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmEnumerateContracts.test_default_start",
+      "cross_repo_checks.TqdmEnumerateContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmEnumerateContracts.test_format_interval",
+      "cross_repo_checks.TqdmEnumerateContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmEnumerateContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-4-scaled-unknown-total",
+    "commit": "03b347646492131d889871939b40457d29147216",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-4-scaled-unknown-total",
+    "commit": "964dee631d0ed30e2f799b42fc58ba5e73795a08",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-5-disabled-total",
+    "commit": "19b08ab34fdbfa0275bc5cb2430436c724c7e759",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-5-disabled-total",
+    "commit": "4f340697af69b71850aad496387c9c5aa1904136",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-8-custom-bar-width",
+    "commit": "08b8ad1ff3bd003ef8309faaa0cc108ffa40317d",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-8-custom-bar-width",
+    "commit": "cae9d139c6df5614be3bf6e25ccbd600ee3286dc",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-pysnooper-3-file-output",
+    "commit": "6e3d797be3fa0a746fb5b1b7c7fea78eb926c208",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.PySnooperContracts.test_exception_propagates",
+      "cross_repo_checks.PySnooperContracts.test_prefix",
+      "cross_repo_checks.PySnooperContracts.test_stream_output"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-pysnooper-3-file-output",
+    "commit": "15555ed760000b049aff8fecc79d29339c1224c3",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.PySnooperContracts.test_exception_propagates",
+      "cross_repo_checks.PySnooperContracts.test_prefix",
+      "cross_repo_checks.PySnooperContracts.test_stream_output"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-3-sizeless-bool",
+    "commit": "c2599e3cd6087429f48bae34347ec5d2473c8392",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-3-sizeless-bool",
+    "commit": "73962a47026dd980ac0758820efc9c41cbf938e0",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-6-disabled-iterator",
+    "commit": "a4b9c86db548b2d0dbb5af7a6bbdc26ab47e1eec",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-6-disabled-iterator",
+    "commit": "6dad2e89019317e875c46d5a3a82a811ad6de2f9",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmContracts.test_format_interval",
+      "cross_repo_checks.TqdmContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-7-cli-hyphen",
+    "commit": "caefe02fd6f3165e5634460ab20caf4c60400120",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmCliContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmCliContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmCliContracts.test_format_interval",
+      "cross_repo_checks.TqdmCliContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmCliContracts.test_option_names_and_values",
+      "cross_repo_checks.TqdmCliContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-7-cli-hyphen",
+    "commit": "4efd35246c924236f34d8130b1055a3c3ba78605",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmCliContracts.test_active_iteration_preserves_values",
+      "cross_repo_checks.TqdmCliContracts.test_disabled_iteration_preserves_values",
+      "cross_repo_checks.TqdmCliContracts.test_format_interval",
+      "cross_repo_checks.TqdmCliContracts.test_meter_reports_known_total",
+      "cross_repo_checks.TqdmCliContracts.test_option_names_and_values",
+      "cross_repo_checks.TqdmCliContracts.test_sized_active_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-9-si-boundary",
+    "commit": "9da1d5d116aec7a23d8f6dc22d5e23ecb1c40a7c",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmLegacyContracts.test_iteration",
+      "cross_repo_checks.TqdmLegacyContracts.test_si_away_from_boundary",
+      "cross_repo_checks.TqdmLegacyContracts.test_sized_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-tqdm-9-si-boundary",
+    "commit": "d877c1dfb4739852105f7b967a8fceb869ac5042",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.TqdmLegacyContracts.test_iteration",
+      "cross_repo_checks.TqdmLegacyContracts.test_si_away_from_boundary",
+      "cross_repo_checks.TqdmLegacyContracts.test_sized_iterable"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-pysnooper-2-custom-repr",
+    "commit": "81868cd0ba676035172a2ad493253c8c6ac9b4d4",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.PySnooperContracts.test_exception_propagates",
+      "cross_repo_checks.PySnooperContracts.test_prefix",
+      "cross_repo_checks.PySnooperContracts.test_stream_output"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-pysnooper-2-custom-repr",
+    "commit": "814abc34a098c1b98cb327105ac396f985d2413e",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "cross_repo_checks.PySnooperContracts.test_exception_propagates",
+      "cross_repo_checks.PySnooperContracts.test_prefix",
+      "cross_repo_checks.PySnooperContracts.test_stream_output"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-4-leading-backslash",
+    "commit": "65ea568e3301951f26e0e3b98f6d5dc80132e917",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-4-leading-backslash",
+    "commit": "c7495b9aa098ef7a358fc74556359d21c6a4ba11",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-5-single-argument-comma",
+    "commit": "1bbb01b854d168d76ebe4bf78961c2152ae075d9",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-5-single-argument-comma",
+    "commit": "9394de150ebf0adc426523f46dc08e8b2b2b0b63",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-7-tuple-assignment",
+    "commit": "18119d38466652ae818436cb497f601294ed4558",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-7-tuple-assignment",
+    "commit": "de806405d2934b629d67e2a6317ad7e826765a20",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-8-import-comment",
+    "commit": "e6ddb68c786256e1cb0c76b42d10c212ef34cb2a",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-8-import-comment",
+    "commit": "6b994fdb8ab70ce4c2eafb8f2f0ff2648f3ff1ef",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-9-python2-print",
+    "commit": "026c81b83454f176a9f9253cbfb70be2c159d822",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-9-python2-print",
+    "commit": "d6db1c12a8e14833fe22da377cddc2bd1f43dc14",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-3-utility",
+    "commit": "f5469da9e6e259c1690c7ef54f1da1c19f65036f",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-3-utility",
+    "commit": "95f3f7c20a05e7ac490e768b8470b20538ef8581",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-5-utility",
+    "commit": "b02b960c6bba834d9e7199ac53430c7933079dc8",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-5-utility",
+    "commit": "7dc2a74e0ac9cfa74cc9de6f586ffd5cc8bac0d9",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-6-utility",
+    "commit": "4f29fa99069760dc47ef9ca5dbf607a567d2982f",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-6-utility",
+    "commit": "d631d5f9f27f93767226192e4288990413fa9dbd",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-15-utility",
+    "commit": "e7f3529f68ee7c8ca78366d37f851cb31fa00f31",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-15-utility",
+    "commit": "c384d537f882efab10a78a56ce6dcb0a30f54b47",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-17-utility",
+    "commit": "4bf22f7a1014c55e3358b5a419945071b152eafc",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-17-utility",
+    "commit": "5b232f46dcbdc805507c02edd4fd598f31d544d5",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-20-utility",
+    "commit": "b6c9fe416243373bcb59eb8aa5ef0baca8f3c97c",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-20-utility",
+    "commit": "609ff8ca19f1c4c168a81121074b91cc0f0d4c47",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-21-utility",
+    "commit": "96182695e4e37795a30ab143129c91dab18a9865",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-21-utility",
+    "commit": "4b5de77bdb7765df4797bf068592926285ba709a",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-23-utility",
+    "commit": "a22b2fd19bd8c08d50f884d1903486d4f00f76ec",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-23-utility",
+    "commit": "b3ee552e4b918fb720111b23147e24fa5475a74b",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-25-utility",
+    "commit": "9e5751b9fe72f7425e4cb3f22a56b6a95b59e41d",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-25-utility",
+    "commit": "e4659b45474acb563db0ab4284abdfc80837307e",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-26-utility",
+    "commit": "4c93ee8d14dc081d413304d2d2eb694cb62cc71a",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-26-utility",
+    "commit": "47212f7bcbd59af40f91796562a6b72ba0439ac4",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-27-utility",
+    "commit": "d631d5f9f27f93767226192e4288990413fa9dbd",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-27-utility",
+    "commit": "db2fe38b5508cbd28b89893219d9cccd41406851",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-28-utility",
+    "commit": "bd1512d19649c280197729814766d590ea6c023b",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-28-utility",
+    "commit": "7aefc49c4013efb5056b2c1237e22c52cb5d3c49",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-29-utility",
+    "commit": "c514b0ec655b23e7804eb18df04daa863d973f32",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-29-utility",
+    "commit": "6a750402787dfc1f39a9ad347f2d78ae1c94c52c",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-31-utility",
+    "commit": "ab07963b5cc79812c6fb7e4f9e363533d8123830",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-31-utility",
+    "commit": "e8df5cee12378acd708b6686130a73c5edc06f0e",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-32-utility",
+    "commit": "bf951c5e29548cfed80480389762edd29fcc8825",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-32-utility",
+    "commit": "609a61e3e6fffce3d45e845f33ae2c5fa2d432ac",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-33-utility",
+    "commit": "50c8266ef0b2b6d011257a909f47fd623dda8eb2",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-33-utility",
+    "commit": "6ad4013d40e839211e2896129eed05ccd40ee963",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-34-utility",
+    "commit": "07e764439a1cdd3a3b95fbf21acc6a517c6a889e",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-34-utility",
+    "commit": "410f3e73ab268f74a455798ee39de5caba90caea",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-35-utility",
+    "commit": "89294b5f50462ede8ba83463ff262eb2c5219e1b",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-35-utility",
+    "commit": "99b67fecc5ab6c57eada1e1678034dd71c57e338",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-37-utility",
+    "commit": "98b7cf1acefe398f792ca6ff4c5f84f1b7785fcb",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-37-utility",
+    "commit": "676eb3f2dd542be3e84780b18388253382d3e465",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-43-utility",
+    "commit": "cecaaf3f58ad9f544dbb79af1e565d9353fa2b2d",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-youtube-dl-43-utility",
+    "commit": "d6c7a367e88096bb17e323954002c084477fe908",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "youtube_utility_checks.UtilityContracts.test_date",
+      "youtube_utility_checks.UtilityContracts.test_entity",
+      "youtube_utility_checks.UtilityContracts.test_number"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-13-async-generator",
+    "commit": "b719d85ccc330170e40b2617307a7e3b2a0bab14",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-13-async-generator",
+    "commit": "883689366ce0f0e0ddd66d81360c61abfd19b01a",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-14-future-alias",
+    "commit": "3bdd42389128bbbe8b64a8e050563f09bff99979",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-14-future-alias",
+    "commit": "dd8bde6d2fbfe8a7a11093e761a0cb5837efa96a",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-17-empty-file",
+    "commit": "bbc09a4f013f2a584f143f3f5e3f76f6082367d4",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-17-empty-file",
+    "commit": "7fc6ce990669464f5172b63fafa3724f5f308be3",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-18-line-endings",
+    "commit": "dbe26161fa68632d608a440666a0960a32630902",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-18-line-endings",
+    "commit": "00a302560b92951c22f0f4c8d618cf63de39bd57",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-19-decorator-comment",
+    "commit": "337a4199f90ca48a19cf26511e0cec330b13bd4e",
+    "side": "baseline",
+    "target": "test_failed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  },
+  {
+    "task_id": "real-black-19-decorator-comment",
+    "commit": "29e97d1d4a7717f1bd0ca35cacf2f2ce6d815b0c",
+    "side": "reference",
+    "target": "passed",
+    "regression": "passed",
+    "passed_tests": [
+      "black_checks.BlackContracts.test_assignment",
+      "black_checks.BlackContracts.test_collection",
+      "black_checks.BlackContracts.test_inline_comment",
+      "black_checks.BlackContracts.test_single_line_import"
+    ],
+    "ok": true
+  }
+]

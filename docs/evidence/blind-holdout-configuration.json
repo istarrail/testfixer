@@ -1,0 +1,63 @@
+{
+  "manifest_sha256": "978c6cc8ae2a366d210b3f77ddd89ac69edfe4f154e94ae6974958179e2a1259",
+  "harness_files_sha256": {
+    "src/testfixer/__init__.py": "e50f6d0a6381be1ded40a7437cdbc91bdea0f3b3bdd9312e549ac2644691482e",
+    "src/testfixer/agent.py": "871317cc2b6c3540d28bb4e33ebe2ae13ff777f6509b33a0f63f7cdbf7c8a948",
+    "src/testfixer/api.py": "e748decf94d0e71b40c46d94e03b2b89f571761e3747578750bc67be1deb05b3",
+    "src/testfixer/benchmark.py": "0519fc3c7df180b5a7f3bbe8b1757ce73da4d5f4901e50d354f70c257c7dd170",
+    "src/testfixer/benchmark_cli.py": "c31af53f93bbee74f092924362c7599a011dcb306290bd952470bc10a5e9d347",
+    "src/testfixer/cli.py": "27d9a4474adb60e5e88c2bf7e5f89383d006cc2eeaa40527151f1da045aa0fb7",
+    "src/testfixer/context.py": "c93499f81d24bac419fe298539babb93fbf38a31fdd54e6de8d45f1af0e8beb9",
+    "src/testfixer/index_cli.py": "5460674319087e2eb20a48ad603125c5cb883a62ba58d50d46638f317508f5cc",
+    "src/testfixer/llm.py": "864e0fc59de6d42bc417f60eb072769b3cac5a21f0470bb181c6c84217794528",
+    "src/testfixer/observability.py": "38bf05304627881edbab781807b93680d241e0e494c13959fd6ab7f601a2f7d3",
+    "src/testfixer/policy.py": "a72dc5225ac639f5e899be44a0c9798f0308d3c4590cb94c0ded1fa76b680034",
+    "src/testfixer/rag.py": "258bbca93b06efd85182d3d90be1867e09e9ecd33ded967ee2b0c68268f9f6a6",
+    "src/testfixer/ranking.py": "c3137556ec4089307f38ba2203815da66b5d92b8ed58d0811cd59d335d3b9295",
+    "src/testfixer/schemas.py": "970fa7e3c0f7195c02e6f068b8b226f6cfbfdc1791106a5e98501de06da81d9d",
+    "src/testfixer/tools/__init__.py": "841d86dedafd814b3a472c37d99f691c3bf71f2bafdf622d49763aff38f811db",
+    "src/testfixer/tools/docker_testing.py": "fbe8b62ca48407e275fd2fd99623d95bb206d03067a776885693dde863815154",
+    "src/testfixer/tools/patching.py": "c20758736b612238684ab136035720a1be5e30dbc2b9e862efb3affe92c98106",
+    "src/testfixer/tools/repo.py": "d65d9431a963e0ac97a14a9158632e6362b703885788d5b9957819ad42e532d9",
+    "src/testfixer/tools/testing.py": "7016cf0a3d35dee07adce5c24ebe5d86bb9c15d1f83192ad154dadc25175631a",
+    "benchmarks/black_checks.py": "4f3ce9e6bba457bcc8988e6cb06bc436d5663425cef3257d0c8c16d5baae99d8",
+    "benchmarks/cross_repo_checks.py": "c6e6b1048c85b774a0539bb8a28dc7f2b4ad41dfad18258c424205d65af434ab",
+    "benchmarks/generalization_checks.py": "d15d5aa3054cfb6f87b6fcf8bf24f729d025fa2344c7e1178357a074fca3f19a",
+    "benchmarks/holdout_checks.py": "d793c851f3fd03bb240d96532e5a5f315fdd06b8911aa7ac3cd180fc25e28f5a",
+    "benchmarks/real_checks.py": "745ddb74f68bd9a39e0bcbf85488fe88d1a06130869eb4c60e95dbcbb0a89247",
+    "benchmarks/real_regression.py": "ea09e253c1efb64a08181b8e40c6bc0f9fde215162ad7df0226e8e1bee7a4454",
+    "benchmarks/youtube_utility_checks.py": "4cf941c72bc1b91fca647d21bd7beb666865b59927b47b6fb94b4a7bb8f28a61",
+    "benchmarks/black-requirements.txt": "18ca43a033e8f726313cdab4ade16fe4f0929a3ab6159abcf01d7152a4a81635",
+    "benchmarks/cookiecutter-requirements.txt": "a2622a01e3617c493dc00dd85b314d5bfe753a6956c8a9d304c3153d8b555a4a",
+    "benchmarks/generalization-requirements.txt": "dc230b97df050652bf04c97f4d3264c6f6486ef9e0a6333c5bbdeb9310985b8d",
+    "benchmarks/pysnooper-requirements.txt": "cf7a8a48e5f9ad31970e316dfb216c3e146d0cec21b218091525e1c22480beaf",
+    "benchmarks/Dockerfile": "6c890af5e935c0a991c11108a1647e0959d70d2a14fd1e409d9a4d4272aa8afe",
+    "pyproject.toml": "ab9b6612675291d1c81cc425a7c22baea903101c8f82c2a5d3f9ccacc411063a"
+  },
+  "baseline_commits": {
+    "holdout-luigi-03": "a0f1db01ddab5b4b2bda3fbe58bad09a6d94a7b4",
+    "holdout-luigi-06": "d9667b7c8ce75f17efa383e8f64e27e5852e6f89",
+    "holdout-fastapi-03": "869c7389e22dc9ad659940fa271da76c4f3ba3b1",
+    "holdout-fastapi-07": "cc4c13e4ae3f65fc76c23962b316df4a60e0c7e0"
+  },
+  "model": "gpt-6-sol",
+  "temperature": 0,
+  "context_profile": "compact",
+  "rag_backend": "bm25",
+  "python": "3.14.6",
+  "test_backend": "docker",
+  "test_images": {
+    "testfixer-generalization:1": "sha256:d98f1f9cd9007fafc81affdffb4ac31e5ef9900ef1b4205b513a33086c605a50"
+  },
+  "real_python": {
+    "3.7.9": "Python 3.7.9"
+  },
+  "repetitions": 3,
+  "modes": [
+    "L2-RAG",
+    "L2-RAG-adaptive"
+  ],
+  "jobs": 8,
+  "planned_runs": 24,
+  "blind": true
+}

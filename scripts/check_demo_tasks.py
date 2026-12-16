@@ -1,46 +1,29 @@
-"""Run every synthetic task twice and assert stable pytest exit codes."""
-
-from __future__ import annotations
-
-import json
-import os
-import subprocess
-import sys
+"""Check synthetic pytest and real semantic failures twice in isolated baselines."""
+from dataclasses import replace
 from pathlib import Path
-
+from testfixer.benchmark import BenchmarkRunner, load_tasks
+from testfixer.benchmark_cli import controlled_real_check
+from testfixer.tools.testing import run_tests
 
 ROOT = Path(__file__).resolve().parents[1]
-TASKS = ROOT / "benchmarks" / "tasks.jsonl"
 
 
 def main() -> int:
-    tasks = [json.loads(line) for line in TASKS.read_text(encoding="utf-8").splitlines() if line.strip()]
-    env = os.environ.copy()
-    env["PYTHONPATH"] = os.pathsep.join((str(ROOT / "src"), str(ROOT / "benchmarks" / "fixtures" / "demo_repo" / "src")))
-    errors: list[str] = []
+    tasks = load_tasks(ROOT / "benchmarks/tasks.jsonl")
+    tasks = [replace(task, repo=str(ROOT / task.repo)) if task.repo and not Path(task.repo).is_absolute() else task for task in tasks]
 
-    for task in tasks:
-        fixture_root = ROOT / task.get("repo", "benchmarks/fixtures/demo_repo")
-        command = [sys.executable, "-m", "pytest", *task["test_command"].split()[1:]]
-        outcomes = []
-        for attempt in range(1, 3):
-            result = subprocess.run(command, cwd=fixture_root, env=env, text=True, capture_output=True, timeout=60)
-            outcomes.append(result.returncode)
-            if result.returncode == 0:
-                errors.append(f"{task['task_id']}: unexpectedly passed on attempt {attempt}")
-            elif result.returncode != 1:
-                diagnostic = (result.stdout + result.stderr)[-1200:]
-                errors.append(f"{task['task_id']}: infrastructure/collection error ({result.returncode})\n{diagnostic}")
-        if outcomes != [1, 1]:
-            errors.append(f"{task['task_id']}: unstable outcomes {outcomes}")
-        else:
-            print(f"STABLE_EXPECTED_FAILURE {task['task_id']}")
+    def execute(task, mode, checkout):
+        checked = controlled_real_check(task, checkout) if task.source == "real" else run_tests(checkout, task.test_command, timeout=task.timeout_seconds)
+        code = checked.get("exit_code", (checked.get("data") or {}).get("exit_code"))
+        expected = checked["status"] == "test_failed" and code == 1
+        return {"status": "expected_failure" if expected else "infrastructure_failure", "exit_code": code, "check_status": checked["status"]}
 
-    if errors:
-        print("\n".join(errors), file=sys.stderr)
-        return 1
-    print(f"Verified {len(tasks)} tasks; each returned expected pytest exit code 1 twice.")
-    return 0
+    records = BenchmarkRunner(tasks, output_dir=ROOT / "benchmarks/.cache/baseline-check", modes=("L0",), repetitions=2).run(execute)
+    for row in records:
+        print(f"{row['status']} {row['task_id']} attempt={row['repetition']} exit={row.get('exit_code')}")
+    failed = [row for row in records if row["status"] != "expected_failure"]
+    print(f"Checked {len(tasks)} tasks twice in isolated baselines; {len(failed)} unexpected outcomes.")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

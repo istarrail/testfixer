@@ -21,7 +21,9 @@ test = ["pytest>=8,<9"]
 rag = ["pymilvus>=2.4,<3", "sentence-transformers>=3,<4"]
 
 [project.scripts]
+testfixer = "testfixer.cli:main"
 testfixer-index = "testfixer.index_cli:main"
+testfixer-benchmark = "testfixer.benchmark_cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

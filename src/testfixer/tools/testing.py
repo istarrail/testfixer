@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from testfixer.policy import PolicyError, resolve_repo_file, validate_repo_path
+from testfixer.tools.docker_testing import PYTEST_IMAGE, run_container
 
 
 class TestCommandError(ValueError):
@@ -58,6 +59,15 @@ def validate_test_command(command: str) -> list[str]:
 
 def _result(status: str, data: dict[str, Any], error: dict[str, str] | None = None) -> dict[str, Any]:
     return {"status": status, "data": data, "error": error}
+
+
+def validate_full_test_command(command: str) -> list[str]:
+    """Full validation cannot select a test file/node or stop on the first failure."""
+    arguments = validate_test_command(command)
+    for arg in arguments[1:]:
+        if arg == "-x" or (not arg.startswith("-") and arg.replace("\\", "/").rstrip("/") != "tests"):
+            raise TestCommandError("Full validation requires an unfiltered pytest suite without -x")
+    return arguments
 
 
 def _truncate(value: str, limit: int = 20_000) -> str:
@@ -147,32 +157,43 @@ def run_tests(
     output_dir.mkdir(parents=True, exist_ok=True)
     junit_path = output_dir / "junit.xml"
     executed = [sys.executable, "-m", "pytest", *args[1:], f"--junitxml={junit_path}"]
-    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
-    process = subprocess.Popen(
-        executed,
-        cwd=root,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        shell=False,
-        start_new_session=os.name != "nt",
-        creationflags=creationflags,
-    )
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    env.pop("OPENAI_API_KEY", None)
     timed_out = False
     try:
-        stdout, stderr = process.communicate(timeout=timeout)
+        if os.getenv("TESTFIXER_TEST_BACKEND") == "docker":
+            executed = ["python", "-m", "pytest", *args[1:], "--junitxml=/report/junit.xml"]
+            process = run_container(root, PYTEST_IMAGE, executed, timeout, junit=junit_path)
+            if process.returncode in {125, 126, 127}:
+                return _result("environment_error", {}, {"code": "DOCKER_TEST_FAILED", "message": _truncate(process.stderr)})
+            stdout, stderr = process.stdout, process.stderr
+        else:
+            process = subprocess.Popen(
+                executed, cwd=root, env=env, encoding="utf-8", errors="replace",
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=os.name != "nt",
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
+            )
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                _kill_process_tree(process)
+                process.communicate()
+                raise
+        exit_code = process.returncode
     except subprocess.TimeoutExpired as exc:
         timed_out = True
-        _kill_process_tree(process)
-        stdout, stderr = process.communicate()
-        stdout = stdout or exc.stdout or ""
-        stderr = stderr or exc.stderr or ""
+        exit_code = None
+        stdout, stderr = (value.decode("utf-8", "replace") if isinstance(value, bytes) else value or ""
+                          for value in (exc.stdout, exc.stderr))
+    except OSError as exc:
+        return _result("environment_error", {}, {"code": "TEST_EXECUTION_FAILED", "message": str(exc)})
     elapsed = time.monotonic() - started
     data: dict[str, Any] = {
         "data_boundary": "UNTRUSTED_TEST_OUTPUT",
         "command": command,
         "argv": executed,
-        "exit_code": process.returncode,
+        "exit_code": exit_code,
         "stdout": _truncate(stdout),
         "stderr": _truncate(stderr),
         "duration_seconds": round(elapsed, 3),
@@ -191,9 +212,11 @@ def run_tests(
     if parse_error or parsed is None:
         return _result("result_parse_error", data, {"code": "JUNIT_INVALID", "message": parse_error or "JUnit result missing"})
     data.update(parsed)
-    if process.returncode == 0 and not data["failed_tests"]:
+    if exit_code == 2:
+        return _result("environment_error", data, {"code": "COLLECTION_FAILED", "message": "pytest collection failed or the run was interrupted"})
+    if exit_code == 0 and not data["failed_tests"]:
         return _result("passed", data)
-    if data["failed_tests"] or data["error_tests"] or process.returncode == 1:
+    if data["failed_tests"] or data["error_tests"] or exit_code == 1:
         return _result("test_failed", data)
-    return _result("command_error", data, {"code": "PYTEST_EXIT", "message": f"pytest exited with {process.returncode}"})
+    return _result("command_error", data, {"code": "PYTEST_EXIT", "message": f"pytest exited with {exit_code}"})
 

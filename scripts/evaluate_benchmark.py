@@ -15,7 +15,7 @@ def _git_ok(repo: Path, commit: str | None) -> tuple[bool, str]:
         return False, "NOT_REPOSITORY"
     if not commit:
         return True, "working-tree"
-    result = subprocess.run(["git", "-c", f"safe.directory={repo.as_posix()}", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=repo, capture_output=True, check=False)
+    result = subprocess.run(["git", "-c", f"safe.directory={repo.as_posix()}", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=repo, encoding="utf-8", errors="replace", capture_output=True, check=False)
     return (True, "ok") if result.returncode == 0 else (False, "BASELINE_COMMIT_UNAVAILABLE")
 
 
@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     rendered = json.dumps(output, ensure_ascii=False, indent=2)
     if args.output:
         args.output.write_text(rendered + "\n", encoding="utf-8")
-    print(rendered)
+    print(json.dumps(output, ensure_ascii=True, indent=2))
     return 0
 
 

@@ -1,8 +1,11 @@
 from types import SimpleNamespace
 
+import pytest
+
 from testfixer.agent import DiagnosticAgent
 from testfixer.agent import build_fixed_queries
 from testfixer.llm import OpenAICompatibleClient
+from testfixer.schemas import ModelResponse, ModelUsage, PatchProposal, ToolCall
 
 
 def response(content=None, tool_calls=None):
@@ -55,6 +58,40 @@ def test_unknown_tool_is_rejected_by_agent():
     assert result.error["code"] == "UNKNOWN_TOOL"
 
 
+@pytest.mark.parametrize("requests_another_tool", [False, True])
+def test_final_tool_round_requests_patch_without_executing_more_tools(requests_another_tool):
+    call = ToolCall(name="read_file", arguments={"path": "src/parser.py"})
+    tool_response = ModelResponse(status="success", duration_seconds=0, tool_calls=[call])
+    patch_response = ModelResponse(status="success", duration_seconds=0, patch=PatchProposal(diff="diff", rationale="repair"))
+    requests = []
+    executed = []
+
+    def complete(messages, *, tools, response_kind):
+        requests.append((messages, tools))
+        if len(requests) == 1 or requests_another_tool:
+            return tool_response
+        return patch_response
+
+    def execute(name, arguments):
+        executed.append((name, arguments))
+        return {"status": "success", "data": {"path": arguments["path"]}}
+
+    agent = DiagnosticAgent(SimpleNamespace(complete=complete), tool_executor=execute)
+    result = agent.diagnose_once(task="fix", test_command="pytest", test_result={},
+                                 mode="L2", max_tool_rounds=1, max_tool_calls=1)
+    assert requests[0][1]
+    final_messages, final_tools = requests[1]
+    assert final_tools is None
+    assert "Return the final patch JSON" in final_messages[-1]["content"]
+    assert any(message["role"] == "tool" for message in final_messages)
+    assert executed == [("read_file", {"path": "src/parser.py"})]
+    assert agent.last_tool_call_count == 1
+    if requests_another_tool:
+        assert result.error["code"] == "TOOL_ROUND_LIMIT"
+    else:
+        assert result.patch == patch_response.patch
+
+
 def test_malformed_tool_arguments_are_controlled_error():
     call = SimpleNamespace(function=SimpleNamespace(name="search_code", arguments="not-json"))
     client = OpenAICompatibleClient(api_key="x", model="m", client=FakeClient(response(tool_calls=[call])), load_env=False)
@@ -87,3 +124,38 @@ def test_single_turn_can_return_patch_proposal():
     client = OpenAICompatibleClient(api_key="x", model="m", client=FakeClient(response(payload)), load_env=False)
     result = DiagnosticAgent(client).diagnose_once(task="t", test_command="pytest tests/test_x.py", test_result={}, output_kind="patch")
     assert result.patch.diff.startswith("diff --git")
+
+
+@pytest.mark.parametrize(("code", "token_limit", "recovers", "expected_calls"), [
+    ("INVALID_JSON", 120, True, 2),
+    ("SCHEMA_VALIDATION_ERROR", 120, False, 2),
+    ("INVALID_JSON", 30, False, 1),
+    ("MODEL_CALL_ERROR", 120, False, 1),
+])
+def test_single_proposal_format_recovery(code, token_limit, recovers, expected_calls):
+    requests = []
+    usage = ModelUsage(prompt_tokens=20, completion_tokens=10, total_tokens=30)
+    malformed = ModelResponse(status="error", duration_seconds=0, usage=usage,
+                              error={"code": code, "message": "untrusted response text"})
+    proposal = ModelResponse(status="success", duration_seconds=0, usage=usage,
+                             patch=PatchProposal(diff="diff", rationale="repair"))
+
+    def complete(messages, *, tools, response_kind):
+        assert tools is None
+        requests.append(messages)
+        return proposal if len(requests) == 2 and recovers else malformed
+
+    agent = DiagnosticAgent(SimpleNamespace(complete=complete))
+    result = agent.diagnose_once(task="repair", test_command="pytest", test_result={},
+                                 mode="L1-RAG", remaining_tokens=token_limit)
+
+    assert len(requests) == agent.model_calls == expected_calls
+    assert agent.total_tokens == 30 * expected_calls
+    if expected_calls == 2:
+        assert requests[1][:-1] == requests[0]
+        assert "non-empty unified diff" in requests[1][-1]["content"]
+        assert "untrusted response text" not in requests[1][-1]["content"]
+    if recovers:
+        assert result.patch == proposal.patch
+    else:
+        assert result.error["code"] == ("BUDGET_EXHAUSTED" if token_limit == 30 else code)

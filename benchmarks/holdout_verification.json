@@ -1,0 +1,395 @@
+{
+  "image_id": "sha256:2b80cb3e65ce3e77c171c5b5d6598edb8b9fdaf7a10c69f64bc645aff9638630",
+  "tasks": [
+    {
+      "task_id": "holdout-tornado-05",
+      "repository": "https://github.com/tornadoweb/tornado",
+      "license": "Apache-2.0",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 5,
+      "bugsinpy_python": "3.7.0",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "2d4053daa56c609d642b214399e046671d4a593e",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 18, in clock_moves_backwards\n    assert scheduled == [1010, 1020, 1030, 1040, 1050]\nAssertionError\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "886643965b5cb782503d8d7b374b7a794ec2077b",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "task_id": "holdout-tornado-09",
+      "repository": "https://github.com/tornadoweb/tornado",
+      "license": "Apache-2.0",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 9,
+      "bugsinpy_python": "3.7.0",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "c9d2a3fa573987629ad576e991c2f3b65f4daab4",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 24, in url_without_parameters\n    assert url_concat(url, None) == url\n  File \"tornado/httputil.py\", line 616, in url_concat\n    raise TypeError(err)\nTypeError: 'args' parameter should be dict, list or tuple. Not <class 'NoneType'>\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "86cc31f52992fb9d11f92de6fd5496842fea2265",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "task_id": "holdout-tornado-14",
+      "repository": "https://github.com/tornadoweb/tornado",
+      "license": "Apache-2.0",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 14,
+      "bugsinpy_python": "3.7.0",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "81ee310adcd905fbdf7c98d9fb6ef0c5a46026c2",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 30, in force_current_loop\n    loop = IOLoop(make_current=True)\n  File \"tornado/util.py\", line 221, in __new__\n    instance.initialize(*args, **init_kwargs)\n  File \"tornado/platform/epoll.py\", line 26, in initialize\n    super(EPollIOLoop, self).initialize(impl=select.epoll(), **kwargs)\n  File \"tornado/ioloop.py\", line 664, in initialize\n    super(PollIOLoop, self).initialize(**kwargs)\n  File \"tornado/ioloop.py\", line 253, in initialize\n    raise RuntimeError(\"current IOLoop already exists\")\nRuntimeError: current IOLoop already exists\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "1d02ed606f1c52636462633d009bdcbaac644331",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "task_id": "holdout-tornado-16",
+      "repository": "https://github.com/tornadoweb/tornado",
+      "license": "Apache-2.0",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 16,
+      "bugsinpy_python": "3.7.0",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "b450ff270df0395ee80f4ee5896a92bfe7f9b6ae",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 50, in temporary_wait_iterator\n    loop.run_sync(exercise, timeout=2)\n  File \"tornado/ioloop.py\", line 445, in run_sync\n    return future_cell[0].result()\n  File \"tornado/concurrent.py\", line 211, in result\n    raise_exc_info(self._exc_info)\n  File \"<string>\", line 3, in raise_exc_info\n  File \"tornado/gen.py\", line 881, in run\n    yielded = self.gen.throw(*exc_info)\n  File \"/harness/holdout_checks.py\", line 46, in exercise\n    yield gen.with_timeout(datetime.timedelta(seconds=1), gen.WaitIterator(gen.sleep(0)).next())\n  File \"tornado/gen.py\", line 875, in run\n    value = future.result()\n  File \"tornado/concurrent.py\", line 211, in result\n    raise_exc_info(self._exc_info)\n  File \"<string>\", line 3, in raise_exc_info\ntornado.gen.TimeoutError: Timeout\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "d1676810ef5972c4defb0a710a1d8f8a0018983b",
+        "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.TornadoContracts.test_header_lookup",
+              "holdout_checks.TornadoContracts.test_resolve_completed_future",
+              "holdout_checks.TornadoContracts.test_url_query"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "task_id": "holdout-cookiecutter-01",
+      "repository": "https://github.com/cookiecutter/cookiecutter",
+      "license": "BSD-3-Clause",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 1,
+      "bugsinpy_python": "3.6.9",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "c15633745df6abdb24e02746b82aadb20b8cdf8c",
+        "license_sha256": "7cc392465cc129046da7e088d618be67238e0c1a440e207f494333979f1e60dc",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"cookiecutter/generate.py\", line 86, in generate_context\n    obj = json.load(file_handle, object_pairs_hook=OrderedDict)\n  File \"/usr/local/lib/python3.7/json/__init__.py\", line 293, in load\n    return loads(fp.read(),\n  File \"/usr/local/lib/python3.7/encodings/ascii.py\", line 26, in decode\n    return codecs.ascii_decode(input, self.errors)[0]\nUnicodeDecodeError: 'ascii' codec can't decode byte 0xc3 in position 10: ordinal not in range(128)\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 88, in utf8_context\n    assert generate_context(str(path))[\"context\"][\"name\"] == \"éèà\"\n  File \"cookiecutter/generate.py\", line 96, in generate_context\n    raise ContextDecodingException(our_exc_message)\ncookiecutter.exceptions.ContextDecodingException: JSON decoding error while loading \"/tmp/tmpie6odw7l/context.json\".  Decoding error details: \"'ascii' codec can't decode byte 0xc3 in position 10: ordinal not in range(128)\"\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.CookiecutterContracts.test_absent_hook",
+              "holdout_checks.CookiecutterContracts.test_ascii_context",
+              "holdout_checks.CookiecutterContracts.test_hook_suffix"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "7f6804c4953a18386809f11faf4d86898570debc",
+        "license_sha256": "7cc392465cc129046da7e088d618be67238e0c1a440e207f494333979f1e60dc",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.CookiecutterContracts.test_absent_hook",
+              "holdout_checks.CookiecutterContracts.test_ascii_context",
+              "holdout_checks.CookiecutterContracts.test_hook_suffix"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "task_id": "holdout-cookiecutter-02",
+      "repository": "https://github.com/cookiecutter/cookiecutter",
+      "license": "BSD-3-Clause",
+      "direct_parent_verified": true,
+      "bugsinpy_bug": 2,
+      "bugsinpy_python": "3.6.9",
+      "python": "3.7.9",
+      "baseline": {
+        "commit": "d7e7b28811e474e14d1bed747115e47dcdd15ba3",
+        "license_sha256": "7cc392465cc129046da7e088d618be67238e0c1a440e207f494333979f1e60dc",
+        "target": {
+          "status": "test_failed",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/harness/real_checks.py\", line 84, in <module>\n    check(sys.argv[1])\n  File \"/harness/real_checks.py\", line 65, in check\n    CASES[task_id][0]()\n  File \"/harness/holdout_checks.py\", line 98, in multiple_hooks\n    assert isinstance(found, list)\nAssertionError\n"
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.CookiecutterContracts.test_absent_hook",
+              "holdout_checks.CookiecutterContracts.test_ascii_context",
+              "holdout_checks.CookiecutterContracts.test_hook_suffix"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      },
+      "reference": {
+        "commit": "90434ff4ea4477941444f1e83313beb414838535",
+        "license_sha256": "7cc392465cc129046da7e088d618be67238e0c1a440e207f494333979f1e60dc",
+        "target": {
+          "status": "passed",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "regression": {
+          "status": "passed",
+          "data": {
+            "executed": 3,
+            "passed_tests": [
+              "holdout_checks.CookiecutterContracts.test_absent_hook",
+              "holdout_checks.CookiecutterContracts.test_ascii_context",
+              "holdout_checks.CookiecutterContracts.test_hook_suffix"
+            ],
+            "failed_tests": [],
+            "error_tests": [],
+            "skipped_tests": [],
+            "details": {},
+            "exit_code": 0,
+            "suite": "youtube-dl-offline-v1"
+          },
+          "error": null
+        }
+      }
+    }
+  ]
+}

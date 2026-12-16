@@ -44,7 +44,7 @@ class OpenAICompatibleClient:
                 from openai import OpenAI
             except ImportError as exc:  # pragma: no cover
                 raise ModelConfigurationError("openai package is not installed") from exc
-            kwargs: dict[str, Any] = {"api_key": self.api_key}
+            kwargs: dict[str, Any] = {"api_key": self.api_key, "timeout": 90.0, "max_retries": 0}
             if self.base_url:
                 kwargs["base_url"] = self.base_url
             self._client = OpenAI(**kwargs)
@@ -73,6 +73,10 @@ class OpenAICompatibleClient:
         content = getattr(message, "content", None)
         if not isinstance(content, str) or not content.strip():
             return _error_response("NO_TOOL_CALL", "Model returned neither a tool call nor content", started, usage)
+        content = content.strip()
+        lines = content.splitlines()
+        if len(lines) >= 3 and lines[0].lower() in {"```json", "```"} and lines[-1] == "```":
+            content = "\n".join(lines[1:-1])
         try:
             payload = json.loads(content)
         except json.JSONDecodeError as exc:
@@ -105,6 +109,6 @@ class OpenAICompatibleClient:
                 raise ModelProtocolError(f"Tool {name} arguments are not valid JSON: {exc.msg}") from exc
             if not isinstance(parsed, dict):
                 raise ModelProtocolError(f"Tool {name} arguments must be an object")
-            calls.append(ToolCall(name=name, arguments=parsed))
+            calls.append(ToolCall(id=getattr(item, "id", None), name=name, arguments=parsed))
         return calls
 
