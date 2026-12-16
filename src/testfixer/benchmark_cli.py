@@ -1,4 +1,4 @@
-"""CLI and executor adapter for repeatable benchmark runs."""
+"""可重复评测的命令行入口和执行器适配层。"""
 from __future__ import annotations
 import hashlib
 import json, os, subprocess, sys

@@ -1,4 +1,4 @@
-"""Behavior-only targets for the repository holdout."""
+"""留出仓库任务的行为检查。"""
 from pathlib import Path
 import datetime
 import tempfile
@@ -104,7 +104,7 @@ def utf8_context():
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "context.json"
         path.write_text('{"name": "éèà"}', encoding="utf-8")
-        # Reproduce a non-UTF-8 platform default while keeping explicit encodings.
+        # 模拟平台默认使用非 UTF-8 编码，同时保留代码显式指定的编码。
         def platform_open(file, *args, **kwargs):
             if len(args) < 3:
                 kwargs.setdefault("encoding", "ascii")

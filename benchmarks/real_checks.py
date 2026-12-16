@@ -1,7 +1,7 @@
-"""Allow-listed semantic checks for the verified BugsInPy tasks.
+"""按白名单执行已核验 BugsInPy 任务的行为检查。
 
-This module is deliberately keyed by task id; it never evaluates a command from
-the manifest. It is run with the checkout as cwd and its source on PYTHONPATH.
+从代码注册表按任务 ID 选择检查。运行时将检出目录设为工作目录，
+并把检出的源码加入 PYTHONPATH。
 """
 from __future__ import annotations
 

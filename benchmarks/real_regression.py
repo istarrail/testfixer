@@ -1,4 +1,4 @@
-"""Offline regression contracts shared by the five youtube-dl benchmark tasks."""
+"""最初五个 youtube-dl 评测任务共用的离线回归检查。"""
 import json
 import socket
 import sys
@@ -98,7 +98,7 @@ def main():
     contracts = CASES[task_id][1] if task_id in CASES else UtilityContracts
     cases = loader.getTestCaseNames(contracts)
     if task_id == "real-youtube-dl-10-js-to-json":
-        # This revision predates urljoin and string equality format filters.
+        # 此版本早于 urljoin 和用字符串相等条件筛选格式的功能。
         unavailable = {"test_absolute_http_url", "test_empty_url", "test_protocol_relative_url",
                        "test_relative_url", "test_format_equality"}
         cases = [name for name in cases if name not in unavailable]

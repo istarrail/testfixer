@@ -1,4 +1,4 @@
-"""Path policy for repository-scoped tools."""
+"""仓库工具的路径限制。"""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 class PolicyError(ValueError):
-    """Raised when a requested repository or path violates the tool policy."""
+    """请求的仓库或路径违反工具策略时抛出。"""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -15,7 +15,7 @@ class PolicyError(ValueError):
 
 
 def validate_repo_path(repo_path: str | Path) -> Path:
-    """Return a resolved Git repository directory or raise ``PolicyError``."""
+    """返回解析后的 Git 仓库目录，校验失败时抛出 ``PolicyError``。"""
     path = Path(repo_path).expanduser().resolve()
     if not path.exists() or not path.is_dir():
         raise PolicyError("NOT_FOUND", f"Repository directory does not exist: {repo_path}")
@@ -28,7 +28,7 @@ def validate_repo_path(repo_path: str | Path) -> Path:
 
 
 def resolve_repo_file(repo_root: Path, relative_path: str | Path) -> Path:
-    """Resolve a repository-relative file while rejecting traversal and ``.git``."""
+    """解析仓库相对路径，拒绝路径越界和访问 ``.git``。"""
     raw = Path(relative_path)
     if raw.is_absolute() or raw.drive:
         raise PolicyError("PATH_OUTSIDE_REPO", "Absolute paths are not allowed")

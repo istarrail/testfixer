@@ -1,6 +1,6 @@
-# Reproduce the evaluation
+# 复跑评测
 
-The [expanded manifest](../benchmarks/tasks-expanded-v3.jsonl) includes 45 real and 5 synthetic tasks. Each real task records its upstream URL, license, buggy revision, and reference fix. Clone each upstream repository with its full history and point the manifest's `repo` fields to those local checkouts. Run the commands below from the TestFixer root with a configured API in `.env`. Use a fresh output directory each time.
+[扩展清单](../benchmarks/tasks-expanded-v3.jsonl)包含 45 个真实任务和 5 个合成任务。每个真实任务记录了上游地址、许可证、缺陷提交和参考修复提交。克隆上游仓库并保留 Git 历史，再把清单的 `repo` 字段指向本地检出目录。在 TestFixer 根目录配置 `.env` 后执行以下命令。每次评测使用新的输出目录。
 
 ```powershell
 docker build --target pytest -t testfixer-pytest:1 -f benchmarks/Dockerfile benchmarks
@@ -12,20 +12,20 @@ $env:TESTFIXER_RAG_BACKEND='bm25'
 testfixer benchmark --file benchmarks/tasks-expanded-v3.jsonl --output benchmarks/results/full-replay --repetitions 3 --jobs 8
 ```
 
-The five modes add different evidence and tools. The synthetic gate runs full pytest. The real-task gate runs a task-specific behavior check and a fixed set of offline regression tests. The Docker runner uses a disposable workspace, disabled networking, and an unprivileged user. The model client and patch orchestration run on the host.
+五种模式使用不同的证据和工具。合成任务运行完整的 pytest 测试集，真实任务运行预定的目标行为检查和离线回归用例。Docker 在禁用网络的一次性工作区内，以非特权用户执行测试。模型请求和补丁编排由宿主机负责。
 
-For the [Luigi and FastAPI holdout](../benchmarks/tasks-holdout-v3.jsonl), clone those repositories and update their local paths in the same way. A blind run supplies a task's behavior description and repository traceback while reserving reference labels for scoring.
+复跑 [Luigi 和 FastAPI 留出任务](../benchmarks/tasks-holdout-v3.jsonl)时，同样要克隆这两个仓库并更新清单路径。盲测向模型提供行为描述及仓库内的异常栈，参考标签用于事后评分。
 
 ```powershell
 docker build --target generalization -t testfixer-generalization:1 -f benchmarks/Dockerfile benchmarks
 testfixer benchmark --file benchmarks/tasks-holdout-v3.jsonl --output benchmarks/results/holdout-replay --blind --mode L2-RAG --mode L2-RAG-adaptive --repetitions 3 --jobs 8
 ```
 
-Each run records its status, API-reported tokens, model and tool calls, and validation scope. The experiment records the manifest and harness hashes and the test image IDs. Benchmark outputs checkpoint under the supplied directory. Replay produces new model responses, so scores may vary.
+每次运行记录状态、模型和工具调用次数、接口返回的 Token 用量及验证范围。实验文件记录任务清单与执行代码的哈希，以及测试镜像 ID。评测过程中持续写入逐次结果和汇总文件。复跑会产生新的模型响应，分数可能波动。
 
-## Workbench
+## 工作台
 
-Start the API from the project root with `testfixer web --host 127.0.0.1 --port 8000`. In a second terminal run:
+在项目根目录运行 `testfixer web --host 127.0.0.1 --port 8000` 启动 API。在另一个终端启动前端。
 
 ```powershell
 cd frontend
@@ -33,9 +33,9 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. The workbench shows run history, SSE events, retrieval evidence, before/after diffs in Monaco, and the baseline/current failure sets. Set `TESTFIXER_BENCHMARK_ROOT` to an experiment directory before starting the API to show its summary.
+打开 Vite 输出的地址。工作台提供运行历史、SSE 事件、检索证据、Monaco 补丁对比，以及基线和当前失败集合。启动 API 前将 `TESTFIXER_BENCHMARK_ROOT` 指向实验目录，即可在工作台查看该轮评测汇总。
 
-## Development checks
+## 开发验证
 
 ```powershell
 python -m pytest -q

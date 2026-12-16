@@ -1,4 +1,4 @@
-"""Policy-controlled pytest execution and JUnit result parsing."""
+"""按策略执行 pytest 并解析 JUnit 结果。"""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from testfixer.tools.docker_testing import PYTEST_IMAGE, run_container
 
 
 class TestCommandError(ValueError):
-    """Raised when a test command is outside the pytest allow-list."""
+    """测试命令超出 pytest 白名单时抛出。"""
 
     __test__ = False
 
@@ -32,7 +32,7 @@ _TRACEBACK_RE = re.compile(
 
 
 def validate_test_command(command: str) -> list[str]:
-    """Parse and validate the intentionally small pytest command language."""
+    """解析 pytest 命令并校验支持的参数。"""
     if not isinstance(command, str) or not command.strip():
         raise TestCommandError("Test command must be a non-empty string")
     if any(char in command for char in _SHELL_META):
@@ -62,7 +62,7 @@ def _result(status: str, data: dict[str, Any], error: dict[str, str] | None = No
 
 
 def validate_full_test_command(command: str) -> list[str]:
-    """Full validation cannot select a test file/node or stop on the first failure."""
+    """全量验证须覆盖整个测试集并运行至结束。"""
     arguments = validate_test_command(command)
     for arg in arguments[1:]:
         if arg == "-x" or (not arg.startswith("-") and arg.replace("\\", "/").rstrip("/") != "tests"):
@@ -81,7 +81,7 @@ def _truncate(value: str, limit: int = 20_000) -> str:
 def _kill_process_tree(process: subprocess.Popen[str]) -> None:
     if os.name == "nt":
         subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True, shell=False)
-    else:  # pragma: no cover - Linux fallback for development environments
+    else:  # pragma: no cover - Linux 开发环境的备用实现
         try:
             os.killpg(os.getpgid(process.pid), signal.SIGKILL)
         except ProcessLookupError:
@@ -135,7 +135,7 @@ def run_tests(
     run_dir: str | Path | None = None,
     timeout: int = 60,
 ) -> dict[str, Any]:
-    """Run a validated pytest command and return structured diagnostics."""
+    """运行通过校验的 pytest 命令并返回结构化诊断信息。"""
     started = time.monotonic()
     try:
         args = validate_test_command(command)

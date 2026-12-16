@@ -1,4 +1,4 @@
-"""Regression tests for the shared runtime used by CLI, API, and benchmarks."""
+"""覆盖 CLI、API 和评测共用执行流程的回归测试。"""
 import json
 import subprocess
 from pathlib import Path
@@ -297,8 +297,7 @@ def test_relay_price_is_optional_and_explicit(monkeypatch):
 
 def test_short_context_patch_without_final_newline_in_nested_git_tree(repo):
     from testfixer.tools.patching import apply_patch
-    # Source continues after the edited function; model diffs need not invent
-    # surrounding lines that are absent from traceback-only L0 evidence.
+    # 被修改的函数后面还有源码。L0 只提供 traceback，补丁可省略未提供的上下文行。
     source = repo / "src/calc.py"
     source.write_bytes(b"def add(a, b):\r\n    return a - b\r\n\r\ndef unrelated():\r\n    return 10\r\n")
     result = apply_patch(repo, DIFF.rstrip("\n"))

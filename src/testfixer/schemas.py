@@ -1,4 +1,4 @@
-"""Validated contracts shared by the model adapter and diagnostic agent."""
+"""模型适配器和诊断 Agent 共用的数据校验模型。"""
 
 from __future__ import annotations
 

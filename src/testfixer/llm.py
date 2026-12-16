@@ -1,4 +1,4 @@
-"""OpenAI-compatible model adapter with strict, redacted diagnostics."""
+"""兼容 OpenAI 接口的模型适配器，校验响应并对诊断信息脱敏。"""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def _error_response(code: str, message: str, started: float, usage: ModelUsage |
 
 
 class OpenAICompatibleClient:
-    """Small adapter for OpenAI-compatible relays, including non-OpenAI hosts."""
+    """支持 OpenAI 兼容服务及第三方中转站的适配器。"""
 
     def __init__(self, *, api_key: str | None = None, base_url: str | None = None, model: str | None = None, client: Any | None = None, load_env: bool = True):
         if load_env:

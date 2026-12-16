@@ -1,4 +1,4 @@
-"""Rank immutable code chunks with BM25, dense cosine similarity or RRF."""
+"""使用 BM25、向量余弦相似度或 RRF 为固定快照中的代码块排序。"""
 
 from collections import Counter, defaultdict
 from dataclasses import asdict

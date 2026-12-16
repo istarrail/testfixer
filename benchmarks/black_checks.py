@@ -1,4 +1,4 @@
-"""Offline behavior checks for the Black BugsInPy tasks."""
+"""在离线环境中检查 BugsInPy 收录的 Black 任务。"""
 from inspect import signature
 from pathlib import Path
 from tempfile import TemporaryDirectory

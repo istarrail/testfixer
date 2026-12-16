@@ -1,4 +1,4 @@
-"""Index benchmark event logs for failure review without exporting raw evidence."""
+"""为评测事件日志建立复盘索引，仅导出事件摘要。"""
 from __future__ import annotations
 
 import argparse

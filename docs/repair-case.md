@@ -1,13 +1,13 @@
-# Repair case · Mixed numeric input
+# 修复案例 · 混合数值排序
 
-Recorded in the 50-task experiment, task `synthetic-numeric-conversion`, mode `L2`, run `394133029816453bbd634585f185af97`. The input list mixed numeric strings and integers. Sorting it directly raised `TypeError`. The agent converted every element to an integer before sorting.
+本例记录于 50 任务评测。任务 ID 为 `synthetic-numeric-conversion`，模式为 `L2`，运行 ID 为 `394133029816453bbd634585f185af97`。输入列表包含数字字符串和整数，直接排序会触发 `TypeError`。Agent 先将每个元素转换为整数，再按数值排序。
 
-[Applied unified diff](evidence/numeric-conversion.patch) · [Run verification record](evidence/numeric-conversion.json)
+[实验中应用的原始补丁](evidence/numeric-conversion.patch) · [验证记录](evidence/numeric-conversion.json)
 
-| Check | Before | After |
+| 验证项 | 修复前 | 修复后 |
 | --- | --- | --- |
-| Target · `test_numeric_strings_are_converted_before_sorting` | Failed | Passed |
-| Full fixture suite | 6 failures | 5 failures |
-| New failures in `C − B` | — | 0 |
+| 目标用例 `test_numeric_strings_are_converted_before_sorting` | 失败 | 通过 |
+| 演示仓库的全量测试 | 6 个失败 | 5 个失败 |
+| 新增失败 `C − B` | — | 0 个 |
 
-The five remaining failures were present in the baseline and cover other defects in the fixture. The agent used one model request and 2,764 tokens. Final status was `verified`, with full-suite validation.
+修复后仍失败的五个用例在基线中已失败，覆盖演示仓库中的其他缺陷。该次运行调用模型一次，消耗 2,764 Token。目标测试通过且全量验证未发现新增失败，最终状态为 `verified`。

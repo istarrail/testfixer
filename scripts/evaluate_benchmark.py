@@ -1,4 +1,4 @@
-"""Validate and summarize a benchmark manifest without installing or networking."""
+"""离线校验并汇总评测清单。"""
 from __future__ import annotations
 
 import argparse

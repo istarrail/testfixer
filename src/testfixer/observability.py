@@ -1,4 +1,4 @@
-"""Private JSONL run recording for reproducible Agent audits."""
+"""以本地 JSONL 记录运行过程，便于复盘和审计。"""
 from __future__ import annotations
 import json
 import time

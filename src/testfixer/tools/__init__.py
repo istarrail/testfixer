@@ -1,2 +1,2 @@
-"""Repository-scoped tools."""
+"""仓库范围内可用的工具。"""
 

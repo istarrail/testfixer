@@ -1,2 +1,2 @@
-"""Core TestFixer package."""
+"""TestFixer 核心包。"""
 

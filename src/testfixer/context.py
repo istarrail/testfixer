@@ -1,4 +1,4 @@
-"""Deterministic context shaping and redaction for agent model calls."""
+"""按固定规则整理模型调用的上下文并脱敏。"""
 from __future__ import annotations
 
 import json
@@ -28,7 +28,7 @@ _SECRET_KEYS = {"api_key", "apikey", "authorization", "access_token", "secret", 
 
 
 def redact(value: Any, *, max_string_chars: int = 20_000) -> Any:
-    """Return JSON-safe data with secret-looking fields and huge strings removed."""
+    """生成可序列化为 JSON 的数据，移除疑似敏感字段并截断过长的字符串。"""
     if isinstance(value, dict):
         return {str(key): "[REDACTED]" if str(key).lower() in _SECRET_KEYS or "key" in str(key).lower() and "monkey" not in str(key).lower() else redact(item, max_string_chars=max_string_chars) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
@@ -43,11 +43,11 @@ def estimate_tokens(value: Any) -> int:
 
 
 def compact_history(history: list[dict[str, Any]], policy: ContextPolicy) -> list[dict[str, Any]]:
-    """Keep system context and the most recent configurable number of turns."""
+    """保留当前系统消息，以及配置指定的最近对话轮数。"""
     if policy.history_rounds < 1:
         return [item for item in history if item.get("role") == "system"]
     systems = [redact(item, max_string_chars=policy.max_string_chars) for item in history if item.get("role") == "system"]
-    system = systems[-1:]  # Keep the current system policy, not stale copies.
+    system = systems[-1:]  # 取最新系统消息中的策略。
     rest = [redact(item, max_string_chars=policy.max_string_chars) for item in history if item.get("role") != "system"]
     rest = rest[-policy.history_rounds * 4 :]
     while rest and estimate_tokens(system + rest) > policy.max_tokens:
@@ -60,7 +60,7 @@ def trim_evidence(items: list[Any], policy: ContextPolicy) -> list[Any]:
 
 
 def fit_context(user: dict[str, Any], policy: ContextPolicy) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Trim lowest-priority evidence first, then cap log text while retaining test IDs."""
+    """先裁剪低优先级证据，再限制日志长度并保留测试 ID。"""
     result = redact(user, max_string_chars=policy.max_string_chars)
     removed = 0
     truncated_logs: set[str] = set()
@@ -129,7 +129,7 @@ def _ranked_chunks(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any
 
 
 def compact_evidence(user: dict[str, Any]) -> dict[str, Any]:
-    """Keep actionable failure evidence and bounded, ranked source snippets."""
+    """保留可用于定位的失败信息，并按排名截取源码片段。"""
     user = dict(user)
     result = dict(user["test_result"])
     data = result.get("data") or {}
@@ -181,7 +181,7 @@ def compact_tool_result(name: str, result: dict[str, Any]) -> dict[str, Any]:
 
 
 def compact_tool_history(messages: list[dict[str, Any]], *, max_groups: int = 2) -> list[dict[str, Any]]:
-    """Keep recent tool call/reply groups intact and summarize older lookups."""
+    """完整保留近期的工具调用及结果，对更早的查询生成摘要。"""
     groups = [i for i, item in enumerate(messages) if item.get("role") == "assistant" and item.get("tool_calls")]
     if not groups:
         return messages

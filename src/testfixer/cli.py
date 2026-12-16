@@ -1,4 +1,4 @@
-"""Unified command line interface for TestFixer demonstrations."""
+"""TestFixer 的统一命令行入口。"""
 from __future__ import annotations
 
 import argparse

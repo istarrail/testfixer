@@ -1,4 +1,4 @@
-"""Replay frozen failed patches and compare two continuations from each failure."""
+"""重放已保存的失败补丁，对比每份补丁的两种后续修复方式。"""
 from __future__ import annotations
 
 import argparse
@@ -177,7 +177,7 @@ def main():
                    "planned_runs": len(cases) * args.repetitions * len(ARMS), "excluded": excluded})
         print(f"Reproduced {len(cases)} failed first candidates; starting paired continuations", flush=True)
         results = []
-        # Interleave arms and reverse which starts first by seed and repetition.
+        # 交错调度两组，并按种子与重复编号轮换启动顺序。
         fs = []
         for index, case in enumerate(cases):
             task = tasks[case["seed"]["task_id"]]

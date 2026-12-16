@@ -1,4 +1,4 @@
-"""Run fixed test entry points in a disposable, network-isolated container."""
+"""在一次性离线容器中运行预设的测试入口。"""
 from __future__ import annotations
 
 import shutil
@@ -14,7 +14,7 @@ GENERALIZATION_IMAGE = "testfixer-generalization:1"
 
 
 def run_container(root: Path, image: str, arguments: list[str], timeout: int, *, junit: Path | None = None):
-    """Mount only a throwaway source copy and return subprocess-compatible output."""
+    """仅挂载临时源码副本，返回与 subprocess 兼容的输出。"""
     name = f"testfixer-{uuid.uuid4().hex}"
     with tempfile.TemporaryDirectory(prefix="docker-test-", dir=root.parent) as directory:
         workspace = Path(directory)

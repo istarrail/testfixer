@@ -1,4 +1,4 @@
-"""Check synthetic pytest and real semantic failures twice in isolated baselines."""
+"""在隔离的基线上分别复跑两次合成任务和真实任务的失败检查。"""
 from dataclasses import replace
 from pathlib import Path
 from testfixer.benchmark import BenchmarkRunner, load_tasks

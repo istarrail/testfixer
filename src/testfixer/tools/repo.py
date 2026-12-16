@@ -1,4 +1,4 @@
-"""Safe Git, search, and file-reading tools."""
+"""受路径约束的 Git、搜索和文件读取工具。"""
 
 from __future__ import annotations
 
@@ -27,8 +27,7 @@ def _guard(repo_path: str | Path) -> Path | dict[str, Any]:
 
 def _git(repo_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        # Sandbox-created worktrees may have a different owner SID. Trust only
-        # this validated repository for this individual Git invocation.
+        # 沙箱创建的工作树可能归属不同的 SID。本次 Git 调用只信任已校验的仓库。
         ["git", "-c", f"safe.directory={repo_root.as_posix()}", *args],
         cwd=repo_root,
         text=True,
@@ -41,7 +40,7 @@ def _git(repo_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 
 def get_repo_status(repo_path: str | Path) -> dict[str, Any]:
-    """Return branch, porcelain status, modified files, and raw working diff."""
+    """返回分支、机器可读的 Git 状态、已修改文件和工作区 diff。"""
     root = _guard(repo_path)
     if isinstance(root, dict):
         return root
@@ -77,7 +76,7 @@ def search_code(
     file_pattern: str | None = None,
     max_results: int = 50,
 ) -> dict[str, Any]:
-    """Search text files below the repository, returning 1-based line matches."""
+    """搜索仓库内的文本文件，返回匹配内容及从 1 开始的行号。"""
     root = _guard(repo_path)
     if isinstance(root, dict):
         return root
@@ -115,7 +114,7 @@ def read_file(
     start_line: int = 1,
     end_line: int | None = None,
 ) -> dict[str, Any]:
-    """Read at most 200 repository lines and include their 1-based line numbers."""
+    """从仓库文件最多读取 200 行，行号从 1 开始。"""
     root = _guard(repo_path)
     if isinstance(root, dict):
         return root

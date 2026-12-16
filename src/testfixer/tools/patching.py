@@ -1,4 +1,4 @@
-"""Validation, application, and reversible tracking for agent unified diffs."""
+"""校验并应用 Agent 生成的统一差异补丁，记录回滚所需的快照。"""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from testfixer.policy import PolicyError, resolve_repo_file, validate_repo_path
 
 try:
     from unidiff import PatchSet
-except ImportError:  # pragma: no cover - dependency is declared in pyproject
+except ImportError:  # pragma: no cover - 依赖已在 pyproject.toml 声明
     PatchSet = None  # type: ignore[assignment,misc]
 
 
@@ -37,7 +37,7 @@ def _parse(diff: str):
         raise RuntimeError("python-unidiff is not installed")
     try:
         return PatchSet(diff.splitlines(keepends=True))
-    except Exception as exc:  # unidiff exposes several parser exception types
+    except Exception as exc:  # unidiff 解析可能抛出多种异常
         raise ValueError(str(exc)) from exc
 
 
@@ -45,7 +45,7 @@ _HUNK_HEADER = re.compile(r"^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$")
 
 
 def _recount_single_file(diff: str) -> str:
-    """Recount hunk bodies for an unambiguous single-file text diff."""
+    """对结构明确的单文件文本补丁重新计算各区块的行数。"""
     lines = diff.replace("\r\n", "\n").split("\n")
     if lines and lines[-1] == "":
         lines.pop()
@@ -125,7 +125,7 @@ def _changed_lines(patchset) -> int:
 
 
 def validate_patch(repo_path: str | Path, diff: str) -> dict[str, Any]:
-    """Parse and policy-check an agent unified diff without changing the repository."""
+    """解析统一差异补丁并检查是否符合仓库写入策略。"""
     try:
         root = validate_repo_path(repo_path)
     except PolicyError as exc:
@@ -170,9 +170,8 @@ def validate_patch(repo_path: str | Path, diff: str) -> dict[str, Any]:
 
 
 def _apply_to_tree(root: Path, diff: str) -> None:
-    """Use git's mature hunk application after unidiff policy validation."""
-    # A dry tree has no .git attributes. Match LF patch context consistently,
-    # then restore the original newline convention for each CRLF worktree file.
+    """使用 Git 应用通过 unidiff 校验的补丁。"""
+    # 试应用副本缺少 Git 属性。统一按 LF 匹配上下文，再恢复原有的 CRLF 换行。
     originals: dict[Path, bytes] = {}
     crlf: set[Path] = set()
     for patched in _parse(diff):
@@ -204,8 +203,7 @@ def _apply_lf_patch(root: Path, diff: str) -> None:
     result = subprocess.run(
         ["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn", "--recount", "--unidiff-zero", "-"],
         cwd=root,
-        # Keep LF bytes intact on Windows. text=True normalizes stdin to CRLF
-        # and makes patches against LF worktrees fail their context match.
+        # Windows 的 text=True 会将标准输入转换为 CRLF。使用字节输入保留 LF，确保能匹配 LF 源码。
         input=diff.encode("utf-8"),
         text=False,
         capture_output=True,
@@ -218,7 +216,7 @@ def _apply_lf_patch(root: Path, diff: str) -> None:
 
 
 def apply_patch(repo_path: str | Path, diff: str, run_id: str | None = None) -> dict[str, Any]:
-    """Validate, dry-apply, then apply a patch while recording reversible snapshots."""
+    """校验并试应用补丁，然后应用补丁并保存可回滚的快照。"""
     validation = validate_patch(repo_path, diff)
     recounted = False
     if (validation.get("error") or {}).get("message", "").startswith("Unable to parse unified diff:"):
@@ -247,11 +245,9 @@ def apply_patch(repo_path: str | Path, diff: str, run_id: str | None = None) -> 
             shutil.copy2(path, destination)
     temp_root = Path(tempfile.mkdtemp(prefix="testfixer-patch-", dir=root / ".testfixer-runs"))
     try:
-        # Git only needs the original contents of the validated patch targets.
-        # Unrelated files can be large or exceed Windows' path limits here.
+        # 仅复制已通过校验的文件，避免无关文件过大或触及 Windows 路径长度限制。
         shutil.copytree(snapshot_dir, temp_root, dirs_exist_ok=True)
-        # Prevent discovery of a parent repository when the scratch copy is on
-        # D: inside a managed workspace. This empty repo has no user history.
+        # 在临时副本内初始化空仓库，避免 Git 意外使用工作区的父仓库。
         subprocess.run(["git", "init", str(temp_root)], capture_output=True, check=True)
         _apply_to_tree(temp_root, diff)
     except Exception as exc:
@@ -279,7 +275,7 @@ def apply_patch(repo_path: str | Path, diff: str, run_id: str | None = None) -> 
 
 
 def revert_agent_patch(repo_path: str | Path, run_id: str) -> dict[str, Any]:
-    """Restore only files unchanged since this run's agent diff was recorded."""
+    """仅恢复记录补丁后未再被修改的文件。"""
     try:
         root = validate_repo_path(repo_path)
     except PolicyError as exc:

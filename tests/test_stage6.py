@@ -76,11 +76,11 @@ def test_rejected_patch_with_null_data_is_reported(tmp_path, monkeypatch):
 def test_target_file_known_baseline_failure_does_not_block_full_validation(tmp_path, monkeypatch):
     agent = StubAgent(tmp_path, [])
     calls = iter([
-        result("test_failed", ["test_other"]),  # full baseline B
-        result("test_failed", ["test_other"]),  # target reproduction
-        result("passed"),                       # target after patch
-        result("test_failed", ["test_other"]),  # target file, known failure
-        result("passed"),                       # full validation
+        result("test_failed", ["test_other"]),  # 全量测试的基线失败集 B
+        result("test_failed", ["test_other"]),  # 复现目标失败
+        result("passed"),                       # 应用补丁后运行目标测试
+        result("test_failed", ["test_other"]),  # 目标文件仍有已知失败
+        result("passed"),                       # 执行全量验证
     ])
     monkeypatch.setattr("testfixer.agent.run_tests", lambda *args, **kwargs: next(calls))
     monkeypatch.setattr("testfixer.agent.apply_patch", lambda *args, **kwargs: {"status": "success", "data": {"files": []}})

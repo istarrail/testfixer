@@ -1,4 +1,4 @@
-"""Offline source-index CLI for Stage 4.5."""
+"""离线源码索引的命令行入口。"""
 
 from __future__ import annotations
 

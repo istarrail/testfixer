@@ -1,4 +1,4 @@
-"""Local FastAPI workbench API backed by the immutable run artifacts."""
+"""从已保存的运行产物读取数据的本地 FastAPI 工作台接口。"""
 from __future__ import annotations
 
 import asyncio
@@ -44,7 +44,7 @@ def _benchmark_root() -> Path:
 
 
 def _run_roots() -> list[Path]:
-    """Read both the Stage 8 hidden store and the Stage 11 shared store."""
+    """兼容第 8 阶段的隐藏目录和第 11 阶段的共享目录。"""
     roots = [RUN_ROOT / "runs", RUN_ROOT / ".testfixer-runs" / "runs"]
     return list(dict.fromkeys(roots))
 
@@ -173,7 +173,7 @@ async def _execute(request: RunCreate, repo: Path, run_id: str) -> None:
         runner = RepairAgent(agent, budget=AgentBudget(max_rounds=request.max_rounds, max_tool_calls=request.max_tool_calls, max_tokens=request.max_tokens, max_seconds=request.max_seconds))
         await asyncio.to_thread(runner.run, task=request.task, test_command=request.test_command, full_test_command=request.full_test_command, target_test=request.target_test, mode=request.mode, dry_run=request.dry_run, run_id=run_id, run_artifact_root=RUN_ROOT)
     except Exception as exc:
-        # Preserve a visible error artifact even when model configuration is absent.
+        # 模型配置缺失时也保存可见的错误记录。
         directory = RUN_ROOT / "runs" / run_id
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "final_report.json").write_text(json.dumps({"status": "run_error", "run_id": run_id, "error": str(exc)}), encoding="utf-8")
@@ -182,7 +182,7 @@ async def _execute(request: RunCreate, repo: Path, run_id: str) -> None:
 @app.post("/api/runs", status_code=202)
 async def create_run(request: RunCreate) -> dict[str, Any]:
     repo = _validate_request(request)
-    # The agent creates the durable id; expose an admission id immediately for the UI.
+    # Agent 生成持久运行 ID，接口先向前端返回请求受理 ID。
     admission_id = uuid.uuid4().hex
     asyncio.create_task(_execute(request, repo, admission_id))
     return {"run_id": admission_id, "status": "queued", "dry_run": request.dry_run}
@@ -195,7 +195,7 @@ def health() -> dict[str, str]:
 
 @app.get("/api/benchmark")
 def benchmark_summary() -> dict[str, Any]:
-    """Expose the latest offline benchmark aggregate without inventing results."""
+    """读取并返回最近一次离线评测汇总。"""
     root = _benchmark_root()
     summary = _read_json(root / "summary.json")
     if not isinstance(summary, dict):

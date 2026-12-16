@@ -1,4 +1,4 @@
-"""Phase 1 dependency and configuration smoke check; never prints secret values."""
+"""快速检查依赖与配置，输出中隐藏密钥。"""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def main() -> int:
         try:
             module = importlib.import_module(name)
             print(f"OK {name} {getattr(module, '__version__', 'installed')}")
-        except Exception as exc:  # pragma: no cover - diagnostic path
+        except Exception as exc:  # pragma: no cover - 环境诊断分支
             missing.append(f"{name}: {exc}")
     if sys.version_info < (3, 11):
         missing.append(f"Python >=3.11 required, found {sys.version.split()[0]}")

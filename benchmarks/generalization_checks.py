@@ -1,4 +1,4 @@
-"""Offline behavioral checks for Luigi and FastAPI repository holdouts."""
+"""Luigi 和 FastAPI 留出任务的离线行为检查。"""
 import asyncio
 import json
 import unittest

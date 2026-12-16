@@ -1,4 +1,4 @@
-"""Stage 5 fixed-evidence single-turn diagnosis orchestration."""
+"""编排证据收集、模型诊断和迭代修复。"""
 from __future__ import annotations
 
 import ast
@@ -29,7 +29,7 @@ MODEL_FORMAT_ERRORS = frozenset({"INVALID_JSON", "SCHEMA_VALIDATION_ERROR"})
 
 
 def _has_local_source(source: list[dict[str, Any]], frames: list[dict[str, Any]]) -> bool:
-    """A single implementation file with a readable window around its failure."""
+    """判断失败位置是否集中在一个实现文件，且附近有足够的可读源码。"""
     locations = {frame["path"]: frame["line"] for frame in frames
                  if frame["path"].endswith(".py") and not any(
                      part in {"test", "tests"} for part in Path(frame["path"]).parts)
@@ -210,7 +210,7 @@ class DiagnosticAgent:
             recent_ids = {item.get("tool_call_id") for item in prepared if item.get("role") == "tool"}
             for call, call_id in zip(result.tool_calls, call_ids):
                 action_key = json.dumps([call.name, call.arguments], sort_keys=True, ensure_ascii=False)
-                # A summarized lookup may be repeated to recover its exact lines.
+                # 若查询结果已被压缩成摘要，可再次查询以取回完整行。
                 if action_key in seen_actions and (not compact or seen_actions[action_key]["id"] in recent_ids):
                     tool_result = {"status": "duplicate_suppressed", "data": seen_actions[action_key]["result"], "error": None}
                     elapsed = 0.0
@@ -339,7 +339,7 @@ class DiagnosticAgent:
 
     @staticmethod
     def _api_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """Map internal observation records onto valid chat roles."""
+        """将内部观察记录转换为聊天接口接受的消息角色。"""
         output = []
         for item in messages:
             if item.get("role") == "observation":
@@ -439,11 +439,10 @@ def _failure_ids(result: dict[str, Any]) -> set[str]:
 
 
 class RepairAgent:
-    """Bounded ReAct repair loop for Stage 6.
+    """在预算内运行 ReAct 修复循环。
 
-    The harness may pass a baseline result to avoid rerunning it. No dependency
-    installation, shell execution, or patch application outside the existing
-    policy-controlled tools is performed here.
+    评测执行器可传入已取得的基线结果，避免重复测试。
+    测试与补丁操作会经过现有工具的策略检查。
     """
 
     def __init__(self, diagnostic_agent: DiagnosticAgent, *, budget: AgentBudget | None = None, test_runner: Callable[[str, str, int], dict[str, Any]] | None = None, enable_tools: bool | None = None, max_repair_attempts: int | None = None, retry_policy: Literal["blind", "feedback"] | None = None):

@@ -1,4 +1,4 @@
-"""Local behavior checks for historical youtube-dl utilities."""
+"""在本地检查 youtube-dl 历史版本的辅助函数。"""
 import json
 import unittest
 

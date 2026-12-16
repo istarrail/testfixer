@@ -1,7 +1,6 @@
-"""Deterministic source chunking and retrieval with an optional Milvus adapter.
+"""按固定规则对源码分块和检索，可选接入 Milvus。
 
-The local index is deliberately dependency-light. It is suitable for offline
-development and provides the same metadata contract as the Milvus backend.
+本地索引依赖较少，适合离线开发，并与 Milvus 后端使用相同的元数据格式。
 """
 
 from __future__ import annotations
@@ -59,7 +58,7 @@ class Retriever(Protocol):
 
 
 class SentenceTransformerEmbedding:
-    """Local-only embedding provider; it never downloads a model at runtime."""
+    """使用提前准备的本地模型生成向量。"""
 
     def __init__(self, model_path: str, dimension: int):
         self.model_path = model_path
@@ -69,7 +68,7 @@ class SentenceTransformerEmbedding:
         try:
             from sentence_transformers import SentenceTransformer
             self.model = SentenceTransformer(model_path, local_files_only=True)
-        except Exception as exc:  # dependency/model cache may be absent
+        except Exception as exc:  # 依赖或模型缓存可能尚未准备
             self.error = str(exc)
 
     @property
@@ -181,7 +180,7 @@ def _allowed_source(relative: str) -> bool:
 
 
 def _snapshot_files(root: Path, commit: str) -> list[tuple[str, str | None, str | None]]:
-    """Return (relative path, text, exclusion reason) from a commit or worktree."""
+    """从提交快照或工作树返回相对路径、文本和排除原因。"""
     if commit == "working-tree":
         entries = [(path.relative_to(root).as_posix(), path) for path in discover_source_files(root)]
         result = []
@@ -217,7 +216,7 @@ def _snapshot_files(root: Path, commit: str) -> list[tuple[str, str | None, str 
         selected.append((relative, oid))
     if not selected:
         return result
-    # One Git process reads every immutable blob; no per-file process launches.
+    # 用一个 Git 进程批量读取提交快照中的文件内容。
     batch = subprocess.run([*git, "cat-file", "--batch"], cwd=root,
                            input=b"".join(oid + b"\n" for _, oid in selected), capture_output=True, check=False)
     if batch.returncode:
@@ -263,7 +262,7 @@ def build_chunks(repo_path: str | Path, commit_sha: str | None = None, config: I
 
 
 class DeterministicRetriever:
-    """Offline lexical retriever used when embeddings/Milvus are unavailable."""
+    """向量模型或 Milvus 不可用时使用的离线词法检索器。"""
 
     def __init__(self, chunks: list[Chunk] | None = None, manifest: dict[str, Any] | None = None):
         self.chunks = chunks or []
@@ -306,7 +305,7 @@ class DeterministicRetriever:
 
 
 class MilvusRetriever:
-    """Optional read-only adapter; absence or outage is explicit, never silent."""
+    """可选的只读适配器，连接缺失或服务故障时显式返回状态。"""
 
     def __init__(self, uri: str | None = None, collection_name: str = COLLECTION_NAME, embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2", embedding_dimension: int = 384):
         self.available = False

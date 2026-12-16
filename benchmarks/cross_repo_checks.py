@@ -1,4 +1,4 @@
-"""Standard-library checks for the cross-repository BugsInPy cohort."""
+"""使用 Python 标准库检查跨仓库的 BugsInPy 任务。"""
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -201,7 +201,7 @@ class PySnooperContracts(unittest.TestCase):
         self.assertIn("ValueError", stream.getvalue())
 
 
-# Registrations bind target checks and regression classes to fixed task IDs.
+# 将目标检查和回归测试类绑定到固定任务 ID。
 CASES = {
     "real-tqdm-1-enumerate-start": (tqdm_enumerate_start, TqdmEnumerateContracts),
     "real-tqdm-4-scaled-unknown-total": (tqdm_scaled_unknown_total, TqdmContracts),

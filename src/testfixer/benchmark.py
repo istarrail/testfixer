@@ -1,7 +1,6 @@
-"""Offline benchmark metadata, gold-label, and result aggregation utilities.
+"""离线处理评测元数据、参考标签和结果汇总。
 
-The harness deliberately separates infrastructure failures from Agent outcomes.
-It does not install dependencies, mutate benchmark repositories, or call a model.
+执行器负责测试和模型调用，本模块负责隔离工作目录与统计基础设施失败。
 """
 from __future__ import annotations
 
@@ -96,7 +95,7 @@ def _git_diff(repo: str | Path, base: str, fix: str) -> str:
 
 
 def derive_gold_labels(repo: str | Path, baseline_commit: str, reference_fix_commit: str) -> dict[str, Any]:
-    """Derive touched files, changed lines, and best-effort Python symbols from a fix diff."""
+    """从参考补丁提取修改文件和行号，并尽可能定位 Python 符号。"""
     diff = _git_diff(repo, baseline_commit, reference_fix_commit)
     files: set[str] = set()
     changed_lines: dict[str, list[int]] = defaultdict(list)
@@ -141,7 +140,7 @@ def retrieval_metrics(results: Iterable[Mapping[str, Any]], gold: Mapping[str, A
 
 
 def retrieval_metrics_report(results: Iterable[Mapping[str, Any]], gold: Mapping[str, Any], *, index_files: int | None = None, indexed_files: int | None = None, query_duration_seconds: float | None = None) -> dict[str, Any]:
-    """Return the complete retrieval scorecard without changing the legacy helper."""
+    """汇总各项检索指标。"""
     rows = list(results)
     at = {f"recall_at_{k}": retrieval_metrics(rows, gold, k=k)["recall_at_k"] for k in (5, 10)}
     at["mrr"] = retrieval_metrics(rows, gold, k=10)["mrr"]
@@ -155,7 +154,7 @@ def retrieval_metrics_report(results: Iterable[Mapping[str, Any]], gold: Mapping
 
 
 class BenchmarkRunner:
-    """Run a manifest through isolated copies using a caller-provided Agent harness."""
+    """在隔离副本中用调用方提供的执行器运行评测清单。"""
 
     def __init__(self, tasks: Iterable[BenchmarkTask], *, output_dir: str | Path, repetitions: int = 3, modes: Iterable[str] = MODES, timeout_seconds: int | None = None, jobs: int = 1):
         self.tasks, self.output_dir = list(tasks), Path(output_dir)
@@ -167,7 +166,7 @@ class BenchmarkRunner:
         self.jobs = jobs
 
     def run(self, executor: Callable[[BenchmarkTask, str, Path], Mapping[str, Any]]) -> list[dict[str, Any]]:
-        """Execute each task/mode/repetition; executor receives a disposable repo copy."""
+        """为每个任务、模式和重复编号提供一次性仓库副本。"""
         self.output_dir.mkdir(parents=True, exist_ok=True)
         results: dict[int, dict[str, Any]] = {}
 
@@ -222,12 +221,12 @@ class BenchmarkRunner:
                     temporary.replace(target)
                     break
                 except PermissionError:
-                    # Windows readers can briefly deny replacement of an open file.
+                    # Windows 上，读取进程可能短暂阻止替换已打开的文件。
                     if delay is not None:
                         time.sleep(delay)
                         continue
                     if checkpoint:
-                        # Keep collecting runs and retry publication at the next checkpoint.
+                        # 继续收集结果，在下一个检查点重试写入。
                         return
                     raise PermissionError(f"Could not replace {target}. Complete data saved to {temporary}.") from None
 
@@ -237,7 +236,7 @@ class BenchmarkRunner:
 
 
 def run_benchmark(manifest: str | Path, *, output_dir: str | Path, executor: Callable[[BenchmarkTask, str, Path], Mapping[str, Any]], repetitions: int = 3, modes: Iterable[str] = MODES, task_ids: Iterable[str] | None = None, jobs: int = 1) -> dict[str, Any]:
-    """Convenience entry point for an offline, repeatable benchmark run."""
+    """可重复离线评测的便捷入口。"""
     tasks = load_tasks(manifest)
     if task_ids:
         selected = set(task_ids)

@@ -1,4 +1,4 @@
-"""Replay the first fixed query of each RAG task against the frozen commit."""
+"""在固定的提交快照上重放每个 RAG 任务的首个查询。"""
 import argparse
 import hashlib
 import json
@@ -35,7 +35,7 @@ def main():
     rows = []
     builds = []
     indexes = {}
-    # Warm up the same local model used by both dense methods.
+    # 预热两种向量检索方法共用的本地模型。
     embedding.encode(["code search"])
     for task in tasks:
         key = (task.repo, task.baseline_commit)
@@ -53,7 +53,7 @@ def main():
             print(f"Indexed {task.baseline_commit}: {len(snapshot.chunks)} chunks", flush=True)
         scope = {k: indexes[key]["deterministic"].manifest[k] for k in ("repo_id", "commit_sha")}
         for name in ("deterministic", "bm25", "vector", "rrf"):
-            # The vector and RRF rankings share exactly the same dense matrix.
+            # 向量排序和 RRF 使用同一个向量矩阵。
             index = indexes[key]["rrf"] if name == "vector" else indexes[key][name]
             query = queries[task.task_id]
             started = perf_counter()
