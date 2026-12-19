@@ -1,0 +1,120 @@
+{
+  "runs": 750,
+  "by_mode": {
+    "L0": {
+      "runs": 150,
+      "success_rate": 0.11333333333333333,
+      "regression_rate": 0.0,
+      "cost": null,
+      "tokens": 195816,
+      "infrastructure_failures": 0,
+      "median_duration_seconds": 28.323999999999998,
+      "average_attempts": 1.0,
+      "average_tool_calls": 0.0,
+      "policy_violations": 0,
+      "alternative_repairs": 0,
+      "average_tokens": 1305.44,
+      "average_duration_seconds": 30.61142,
+      "target_check_pass_rate": 0.11333333333333333,
+      "average_model_calls": 1.2,
+      "cost_missing_runs": 150
+    },
+    "L1": {
+      "runs": 150,
+      "success_rate": 0.78,
+      "regression_rate": 0.0,
+      "cost": null,
+      "tokens": 299584,
+      "infrastructure_failures": 0,
+      "median_duration_seconds": 43.556,
+      "average_attempts": 1.0,
+      "average_tool_calls": 0.0,
+      "policy_violations": 0,
+      "alternative_repairs": 0,
+      "average_tokens": 1997.2266666666667,
+      "average_duration_seconds": 46.3295,
+      "target_check_pass_rate": 0.78,
+      "average_model_calls": 1.02,
+      "cost_missing_runs": 150
+    },
+    "L1-RAG": {
+      "runs": 150,
+      "success_rate": 0.7,
+      "regression_rate": 0.0,
+      "cost": null,
+      "tokens": 526464,
+      "infrastructure_failures": 0,
+      "median_duration_seconds": 41.096000000000004,
+      "average_attempts": 1.0,
+      "average_tool_calls": 0.0,
+      "policy_violations": 0,
+      "alternative_repairs": 0,
+      "average_tokens": 3509.76,
+      "average_duration_seconds": 45.61669333333333,
+      "target_check_pass_rate": 0.7,
+      "average_model_calls": 1.02,
+      "cost_missing_runs": 150
+    },
+    "L2": {
+      "runs": 150,
+      "success_rate": 0.8466666666666667,
+      "regression_rate": 0.0,
+      "cost": null,
+      "tokens": 1705925,
+      "infrastructure_failures": 0,
+      "median_duration_seconds": 55.951499999999996,
+      "average_attempts": 1.5133333333333334,
+      "average_tool_calls": 2.5933333333333333,
+      "policy_violations": 0,
+      "alternative_repairs": 0,
+      "average_tokens": 11372.833333333334,
+      "average_duration_seconds": 65.67979333333332,
+      "target_check_pass_rate": 0.8466666666666667,
+      "average_model_calls": 4.1066666666666665,
+      "cost_missing_runs": 150
+    },
+    "L2-RAG": {
+      "runs": 150,
+      "success_rate": 0.82,
+      "regression_rate": 0.0,
+      "cost": null,
+      "tokens": 2665883,
+      "infrastructure_failures": 0,
+      "median_duration_seconds": 59.804500000000004,
+      "average_attempts": 1.5466666666666666,
+      "average_tool_calls": 2.1866666666666665,
+      "policy_violations": 0,
+      "alternative_repairs": 0,
+      "average_tokens": 17772.553333333333,
+      "average_duration_seconds": 68.00013333333334,
+      "target_check_pass_rate": 0.82,
+      "average_model_calls": 3.7333333333333334,
+      "cost_missing_runs": 150
+    }
+  },
+  "at_least_two_of_three": 163,
+  "synthetic_real": {
+    "real": 675,
+    "synthetic": 75
+  },
+  "coverage": {
+    "task_count": 50,
+    "real_fraction": 0.9
+  },
+  "rag_gains": {
+    "L1-RAG_minus_L1": -0.08000000000000007,
+    "L2-RAG_minus_L2": -0.026666666666666727,
+    "L2-RAG_minus_L1-RAG": 0.12
+  },
+  "retrieval": {
+    "recall_at_5": 0.86,
+    "recall_at_10": 0.88,
+    "mrr": 0.6675,
+    "root_cause_file_recall_at_5": 0.86,
+    "root_cause_file_recall_at_10": 0.88,
+    "symbol_recall_at_10": 0.58,
+    "empty_recall": 0.0,
+    "index_coverage": 0.9953646738786999,
+    "query_duration_seconds": 0.0028833333333333332
+  }
+}

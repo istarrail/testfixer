@@ -194,6 +194,8 @@ def _make_executor(client, artifact_root, *, blind=False):
 def benchmark(file: Path = typer.Option(..., "--file"), output: Path = typer.Option(..., "--output"), repetitions: int = typer.Option(3, min=1), task_id: list[str] = typer.Option(None, "--task-id"), mode: list[str] = typer.Option(None, "--mode"), jobs: int = typer.Option(1, "--jobs", min=1), ablation: bool = False, retry_study: bool = False, blind: bool = False) -> None:
     from testfixer.benchmark import load_tasks
 
+    if repetitions < 1 or jobs < 1:
+        raise ValueError("repetitions and jobs must be positive")
     if sum(map(bool, (ablation, retry_study, mode))) > 1:
         raise ValueError("Choose only one of --ablation, --retry-study, or --mode")
     modes = mode or MODES
@@ -203,6 +205,11 @@ def benchmark(file: Path = typer.Option(..., "--file"), output: Path = typer.Opt
         modes = tuple(RETRY_MODES)
     tasks = load_tasks(file)
     selected = [task for task in tasks if not task_id or task.task_id in task_id]
+    missing = set(task_id or ()) - {task.task_id for task in selected}
+    if missing or not selected:
+        raise ValueError(f"Empty selection or unknown task IDs: {sorted(missing)}")
+    if len(modes) != len(set(modes)) or any(m not in (*MODES, *ADAPTIVE_MODES, *ABLATION_MODES, *RETRY_MODES) for m in modes):
+        raise ValueError("Duplicate or invalid benchmark mode")
     if blind and any(task.source != "real" or not task.metadata.get("blind_description") for task in selected):
         raise ValueError("--blind requires real tasks with a reviewed blind_description")
     client = OpenAICompatibleClient()

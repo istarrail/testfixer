@@ -1,11 +1,14 @@
 """TestFixer 的统一命令行入口。"""
+
 from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 from typing import Any
+
+from testfixer.observability import run_roots
+from testfixer.runtime.state import RUN_MODES
 
 
 def _json(value: Any) -> None:
@@ -41,7 +44,8 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def _inspect(args: argparse.Namespace) -> int:
-    candidates = [Path(args.root) / args.run_id, Path(args.root) / "runs" / args.run_id, Path(args.root) / ".testfixer-runs" / args.run_id]
+    root = Path(args.root)
+    candidates = [base / args.run_id for base in (root, *run_roots(root), root / ".testfixer-runs")]
     for directory in candidates:
         report = directory / "final_report.json"
         if report.is_file():
@@ -53,8 +57,19 @@ def _inspect(args: argparse.Namespace) -> int:
 
 def _benchmark(args: argparse.Namespace) -> int:
     from testfixer.benchmark_cli import benchmark
+
     try:
-        benchmark(file=Path(args.file), output=Path(args.output), repetitions=args.repetitions, task_id=args.task_id, mode=args.mode, jobs=args.jobs, ablation=args.ablation, retry_study=args.retry_study, blind=args.blind)
+        benchmark(
+            file=Path(args.file),
+            output=Path(args.output),
+            repetitions=args.repetitions,
+            task_id=args.task_id,
+            mode=args.mode,
+            jobs=args.jobs,
+            ablation=args.ablation,
+            retry_study=args.retry_study,
+            blind=args.blind,
+        )
         return 0
     except (ValueError, OSError) as exc:
         _json({"status": "command_error", "error": str(exc)})
@@ -63,13 +78,12 @@ def _benchmark(args: argparse.Namespace) -> int:
 
 def _index(args: argparse.Namespace) -> int:
     from testfixer.index_cli import main as index_main
+
     argv = [args.index_command]
     if args.index_command == "build":
         argv += ["--repo", args.repo, "--output", args.output]
         if args.commit:
             argv += ["--commit", args.commit]
-    elif args.index_command == "inspect":
-        argv += ["--index", args.index]
     else:
         argv += ["--index", args.index]
     return index_main(argv)
@@ -77,11 +91,14 @@ def _index(args: argparse.Namespace) -> int:
 
 def _web(args: argparse.Namespace) -> int:
     import uvicorn
+
     uvicorn.run("testfixer.api:app", host=args.host, port=args.port, reload=False)
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from testfixer.benchmark import ADAPTIVE_MODES
+
     parser = argparse.ArgumentParser(prog="testfixer")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -90,12 +107,16 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--test", required=True)
     run.add_argument("--task")
     run.add_argument("--target-test")
-    run.add_argument("--full-test", help="unfiltered pytest suite used for baseline and regression validation")
-    run.add_argument("--mode", choices=("L0", "L1", "L1-RAG", "L2", "L2-RAG"), default="L2")
+    run.add_argument(
+        "--full-test", help="unfiltered pytest suite used for baseline and regression validation"
+    )
+    run.add_argument("--mode", choices=RUN_MODES, default="L2")
     run_mode = run.add_mutually_exclusive_group()
-    run_mode.add_argument("--dry-run", action="store_true", help="preview the repair without applying it (default)")
+    run_mode.add_argument(
+        "--dry-run", action="store_true", help="preview the repair without applying it (default)"
+    )
     run_mode.add_argument("--apply", action="store_true", help="allow patch application")
-    run.add_argument("--artifacts", default="runs")
+    run.add_argument("--artifacts", default=".", help="parent of runs/<run_id> (default: current directory)")
     run.set_defaults(handler=_run)
 
     inspect = sub.add_parser("inspect", help="show a saved run report")
@@ -107,22 +128,47 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--file", required=True)
     benchmark.add_argument("--output", default="benchmarks/results")
     benchmark.add_argument("--repetitions", type=int, default=3)
-    benchmark.add_argument("--jobs", type=int, default=1, help="number of isolated runs to execute concurrently")
+    benchmark.add_argument(
+        "--jobs", type=int, default=1, help="number of isolated runs to execute concurrently"
+    )
     benchmark.add_argument("--task-id", action="append", help="select a task; repeat for a pilot run")
-    benchmark.add_argument("--mode", action="append", choices=("L0", "L1", "L1-RAG", "L2", "L2-RAG", "L1-RAG-adaptive", "L2-RAG-adaptive"), help="select a mode; default is the original five")
-    benchmark.add_argument("--blind", action="store_true", help="use behavior-only descriptions and omit curated location hints")
-    benchmark.add_argument("--ablation", action="store_true", help="compare tools and repair feedback in four L1 settings")
-    benchmark.add_argument("--retry-study", action="store_true", help="compare blind and informed retries from the same source baseline")
+    benchmark.add_argument(
+        "--mode",
+        action="append",
+        choices=RUN_MODES + ADAPTIVE_MODES,
+        help="select a mode; default is the original five",
+    )
+    benchmark.add_argument(
+        "--blind", action="store_true", help="use behavior-only descriptions and omit curated location hints"
+    )
+    benchmark.add_argument(
+        "--ablation", action="store_true", help="compare tools and repair feedback in four L1 settings"
+    )
+    benchmark.add_argument(
+        "--retry-study",
+        action="store_true",
+        help="compare blind and informed retries from the same source baseline",
+    )
     benchmark.set_defaults(handler=_benchmark)
 
     index = sub.add_parser("index", help="build, inspect, or delete a source index")
     index_sub = index.add_subparsers(dest="index_command", required=True)
-    build = index_sub.add_parser("build"); build.add_argument("--repo", required=True); build.add_argument("--output", required=True); build.add_argument("--commit"); build.set_defaults(handler=_index)
-    view = index_sub.add_parser("inspect"); view.add_argument("--index", required=True); view.set_defaults(handler=_index)
-    delete = index_sub.add_parser("delete"); delete.add_argument("--index", required=True); delete.set_defaults(handler=_index)
+    build = index_sub.add_parser("build")
+    build.add_argument("--repo", required=True)
+    build.add_argument("--output", required=True)
+    build.add_argument("--commit")
+    build.set_defaults(handler=_index)
+    view = index_sub.add_parser("inspect")
+    view.add_argument("--index", required=True)
+    view.set_defaults(handler=_index)
+    delete = index_sub.add_parser("delete")
+    delete.add_argument("--index", required=True)
+    delete.set_defaults(handler=_index)
 
     web = sub.add_parser("web", help="start the local web API")
-    web.add_argument("--host", default="127.0.0.1"); web.add_argument("--port", type=int, default=8000); web.set_defaults(handler=_web)
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8000)
+    web.set_defaults(handler=_web)
     return parser
 
 

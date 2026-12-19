@@ -37,8 +37,10 @@ npm run dev
 
 ## 开发验证
 
+第二条命令只运行离线修复演示。另有 `python scripts/check_demo_tasks.py`，它会校验原始清单中的真实任务，运行前需要准备对应上游仓库和依赖。
+
 ```powershell
 python -m pytest -q
-python scripts/check_demo_tasks.py
+python -m pytest -q tests/test_runtime_wiring.py -k factory_runs_real_tools_and_verifies_whole_suite
 npm --prefix frontend run build
 ```

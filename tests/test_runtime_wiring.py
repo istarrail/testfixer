@@ -161,6 +161,8 @@ def test_retry_study_starts_each_candidate_from_the_same_source(repo, tmp_path, 
 @pytest.mark.parametrize("mode", ["L0", "L1", "L1-RAG", "L2", "L2-RAG"])
 def test_factory_runs_real_tools_and_verifies_whole_suite(repo, tmp_path, mode, monkeypatch):
     monkeypatch.delenv("TESTFIXER_MILVUS_URI", raising=False)
+    monkeypatch.delenv("TESTFIXER_RAG_BACKEND", raising=False)
+    monkeypatch.delenv("TESTFIXER_RAG_POLICY", raising=False)
     client = Client(tools=mode.startswith("L2"))
     agent = create_diagnostic_agent(client, repo, mode)
     state = RepairAgent(agent, budget=AgentBudget(cost_per_1k_tokens=0.01)).run(

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import time
-from typing import Any, Iterable
+from typing import Any
 
 from dotenv import load_dotenv
 from pydantic import ValidationError
@@ -59,7 +59,11 @@ class OpenAICompatibleClient:
             response = self._client.chat.completions.create(**kwargs)
         except Exception as exc:
             return _error_response("MODEL_CALL_ERROR", str(exc), started)
-        usage = self._usage(getattr(response, "usage", None))
+        try:
+            usage = self._usage(getattr(response, "usage", None))
+        except ValidationError:
+            # 非法用量不能计为零，也不能丢掉有效的补丁。
+            usage = None
         try:
             message = response.choices[0].message
         except (AttributeError, IndexError, TypeError) as exc:
@@ -95,20 +99,30 @@ class OpenAICompatibleClient:
         return ModelUsage(prompt_tokens=getattr(usage, "prompt_tokens", None), completion_tokens=getattr(usage, "completion_tokens", None), total_tokens=getattr(usage, "total_tokens", None))
 
     @staticmethod
-    def _tool_calls(raw: Iterable[Any] | None) -> list[ToolCall]:
+    def _tool_calls(raw: object) -> list[ToolCall]:
         calls: list[ToolCall] = []
-        for item in raw or []:
+        if raw is None:
+            return calls
+        if not isinstance(raw, (list, tuple)):
+            raise ModelProtocolError("tool_calls must be a list")
+        seen_ids: set[str] = set()
+        for item in raw:
             function = getattr(item, "function", None)
             name = getattr(function, "name", None)
             arguments = getattr(function, "arguments", "{}")
-            if not name:
-                continue
+            if not isinstance(name, str) or not name.strip():
+                raise ModelProtocolError("Missing tool name")
+            call_id = getattr(item, "id", None)
+            if call_id is not None:
+                if not isinstance(call_id, str) or not call_id.strip() or call_id in seen_ids:
+                    raise ModelProtocolError("Invalid or duplicate tool call ID")
+                seen_ids.add(call_id)
             try:
                 parsed = json.loads(arguments) if isinstance(arguments, str) else arguments
             except json.JSONDecodeError as exc:
                 raise ModelProtocolError(f"Tool {name} arguments are not valid JSON: {exc.msg}") from exc
             if not isinstance(parsed, dict):
                 raise ModelProtocolError(f"Tool {name} arguments must be an object")
-            calls.append(ToolCall(id=getattr(item, "id", None), name=name, arguments=parsed))
+            calls.append(ToolCall(id=call_id, name=name, arguments=parsed))
         return calls
 

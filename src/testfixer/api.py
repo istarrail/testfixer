@@ -13,6 +13,8 @@ from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from testfixer.observability import run_roots
+from testfixer.runtime.state import RunMode
 from testfixer.agent import AgentBudget, RepairAgent, create_diagnostic_agent
 from testfixer.llm import OpenAICompatibleClient, ModelConfigurationError
 from testfixer.policy import PolicyError, validate_repo_path
@@ -24,7 +26,7 @@ class RunCreate(BaseModel):
     test_command: str = "pytest tests -q"
     full_test_command: str | None = None
     task: str = "Repair failing tests"
-    mode: str = Field("L0", pattern="^(L0|L1|L1-RAG|L2|L2-RAG)$")
+    mode: RunMode = "L0"
     dry_run: bool = True
     target_test: str | None = None
     max_rounds: int = Field(3, ge=1, le=3)
@@ -44,17 +46,16 @@ def _benchmark_root() -> Path:
 
 
 def _run_roots() -> list[Path]:
-    """兼容第 8 阶段的隐藏目录和第 11 阶段的共享目录。"""
-    roots = [RUN_ROOT / "runs", RUN_ROOT / ".testfixer-runs" / "runs"]
-    return list(dict.fromkeys(roots))
+    return list(run_roots(RUN_ROOT))
 
 
 def _run_dir(run_id: str) -> Path:
     if not run_id or Path(run_id).name != run_id or not all(c.isalnum() or c in "-_" for c in run_id):
         raise HTTPException(400, "invalid run id")
-    for root in _run_roots():
+    roots = _run_roots()
+    for root in roots:
         path = root / run_id
-        if path.is_dir():
+        if path.is_dir() and path not in roots:
             return path
     raise HTTPException(404, "run not found")
 
@@ -88,11 +89,12 @@ def _events(path: Path, after: int = 0) -> list[dict[str, Any]]:
 def list_runs() -> list[dict[str, Any]]:
     result = []
     seen: set[str] = set()
-    for root in _run_roots():
+    roots = _run_roots()
+    for root in roots:
         if not root.is_dir():
             continue
         for directory in sorted((p for p in root.iterdir() if p.is_dir()), key=lambda p: p.stat().st_mtime, reverse=True):
-            if directory.name in seen:
+            if directory in roots or directory.name in seen:
                 continue
             seen.add(directory.name)
             report = _read_json(directory / "final_report.json", {}) or {}
@@ -182,7 +184,7 @@ async def _execute(request: RunCreate, repo: Path, run_id: str) -> None:
 @app.post("/api/runs", status_code=202)
 async def create_run(request: RunCreate) -> dict[str, Any]:
     repo = _validate_request(request)
-    # Agent 生成持久运行 ID，接口先向前端返回请求受理 ID。
+    # 受理时分配的 ID 同时用于事件流和最终报告。
     admission_id = uuid.uuid4().hex
     asyncio.create_task(_execute(request, repo, admission_id))
     return {"run_id": admission_id, "status": "queued", "dry_run": request.dry_run}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import shlex
@@ -113,10 +114,18 @@ def _parse_junit(path: Path) -> tuple[dict[str, Any] | None, str | None]:
         error = case.find("error")
         skipped = case.find("skipped")
         failure_text = failure.text if failure is not None else error.text if error is not None else None
+        try:
+            elapsed = float(case.attrib.get("time") or 0)
+        except ValueError:
+            return None, "Invalid JUnit testcase duration"
+        if not math.isfinite(elapsed) or elapsed < 0:
+            return None, "Invalid JUnit testcase duration"
+        if not case.attrib.get("name", "").strip():
+            return None, "Missing JUnit testcase name"
         item = {
-            "name": case.attrib.get("name", ""),
+            "name": case.attrib["name"],
             "classname": case.attrib.get("classname", ""),
-            "time": float(case.attrib.get("time", "0") or 0),
+            "time": elapsed,
             "outcome": "skipped" if skipped is not None else "failed" if failure is not None else "error" if error is not None else "passed",
             "traceback": failure_text,
         }
@@ -214,9 +223,12 @@ def run_tests(
     data.update(parsed)
     if exit_code == 2:
         return _result("environment_error", data, {"code": "COLLECTION_FAILED", "message": "pytest collection failed or the run was interrupted"})
-    if exit_code == 0 and not data["failed_tests"]:
-        return _result("passed", data)
-    if data["failed_tests"] or data["error_tests"] or exit_code == 1:
-        return _result("test_failed", data)
+    if exit_code in (0, 1):
+        has_failure = bool(data["failed_tests"] or data["error_tests"])
+        if not data["testcases"] or has_failure != (exit_code == 1):
+            return _result("result_parse_error", data, {"code": "JUNIT_INVALID", "message": "Empty or inconsistent pytest report"})
+        if not has_failure and all(case["outcome"] == "skipped" for case in data["testcases"]):
+            return _result("command_error", data, {"code": "ALL_SKIPPED", "message": "No test executed"})
+        return _result("test_failed" if has_failure else "passed", data)
     return _result("command_error", data, {"code": "PYTEST_EXIT", "message": f"pytest exited with {exit_code}"})
 

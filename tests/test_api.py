@@ -53,3 +53,22 @@ def test_benchmark_endpoint_reads_summary(monkeypatch, tmp_path):
     payload = client.get("/api/benchmark").json()
     assert payload["available"] is True
     assert payload["summary"]["runs"] == 15
+
+
+def test_cli_and_workbench_share_new_and_legacy_reports(tmp_path, monkeypatch, capsys):
+    from testfixer.cli import build_parser, main
+    from testfixer.observability import RunRecorder
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(api, "RUN_ROOT", tmp_path)
+    args = build_parser().parse_args(["run", "--repo", ".", "--test", "pytest"])
+    RunRecorder(args.artifacts, "current").finish({"status": "dry_run"})
+    assert (tmp_path / "runs/current/final_report.json").is_file()
+    RunRecorder(tmp_path / "runs", "legacy").finish({"status": "verified"})
+    RunRecorder(tmp_path / ".testfixer-runs", "hidden").finish({"status": "model_error"})
+    client = TestClient(api.app)
+    assert {row["run_id"] for row in client.get("/api/runs").json()} == {"current", "legacy", "hidden"}
+    for run_id in ("current", "legacy", "hidden"):
+        assert main(["inspect", "--run-id", run_id]) == 0
+        report = json.loads(capsys.readouterr().out)
+        assert report == client.get(f"/api/runs/{run_id}").json()["report"]

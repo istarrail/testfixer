@@ -21,7 +21,7 @@ def result(status, failed=(), errors=()):
     return {"status": status, "data": {"failed_tests": list(failed), "error_tests": list(errors)}}
 
 
-def test_stage6_dry_run_preserves_patch_and_state(tmp_path, monkeypatch):
+def test_dry_run_preserves_patch_and_state(tmp_path, monkeypatch):
     agent = StubAgent(tmp_path, [])
     calls = iter([result("test_failed", ["test_x"]), result("test_failed", ["test_x"])])
     monkeypatch.setattr("testfixer.agent.run_tests", lambda *args, **kwargs: next(calls))
@@ -111,3 +111,30 @@ def test_offline_regression_verification_checks_outcomes_and_coverage(tmp_path, 
     assert state.report["full_validation"] is False
     assert state.report["validation"]["regression_executed"] is True
     assert state.report["new_regressions"] == (["suite.test_existing_behavior"] if outcome == "failed" else [])
+
+
+def test_zero_tool_budget_still_allows_a_patch_without_tools(tmp_path):
+    class NoTools:
+        def complete(self, messages, *, tools, response_kind):
+            assert tools is None
+            return _patch_response()
+
+    runner = RepairAgent(
+        DiagnosticAgent(NoTools(), repo_path=tmp_path),
+        budget=AgentBudget(max_tool_calls=0),
+        test_runner=lambda *_: result("test_failed", ["target"]),
+    )
+    state = runner.run(task="fix", test_command="pytest", mode="L2", dry_run=True)
+    assert state.status == "dry_run" and state.tool_calls == 0
+    assert state.report["new_regressions"] == []
+
+
+def test_empty_offline_suite_cannot_verify_a_repair(tmp_path, monkeypatch):
+    target = iter([result("test_failed", ["target"]), result("passed")])
+    monkeypatch.setattr("testfixer.agent.apply_patch", lambda *_: {"status": "success", "data": {"files": []}})
+    state = RepairAgent(StubAgent(tmp_path, []), test_runner=lambda *_: next(target)).run(
+        task="fix", test_command="semantic", dry_run=False,
+        regression_suite=lambda *_: result("passed"),
+    )
+    assert state.status == "verification_incomplete"
+    assert state.report["reason"] == "regression_coverage_changed"

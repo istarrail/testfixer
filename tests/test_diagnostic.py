@@ -159,3 +159,21 @@ def test_single_proposal_format_recovery(code, token_limit, recovers, expected_c
         assert result.patch == proposal.patch
     else:
         assert result.error["code"] == ("BUDGET_EXHAUSTED" if token_limit == 30 else code)
+
+
+def test_explicit_evidence_and_empty_tool_set_are_respected():
+    from testfixer.schemas import ModelResponse
+
+    class Client:
+        def complete(self, messages, *, tools, response_kind):
+            assert tools is None
+            return ModelResponse(status="success", duration_seconds=0)
+
+    agent = DiagnosticAgent(Client(), allowed_tools=set())
+    source = [{"path": "src/custom.py"}]
+    agent.diagnose_once(task="repair", test_command="pytest", test_result={}, mode="L2-RAG",
+                        source_evidence=source, rag_evidence=[])
+    content = agent.last_messages[-1]["content"]
+    assert content["source_evidence"] == source
+    assert content["rag_evidence"] == []
+    assert not agent.last_retrieval

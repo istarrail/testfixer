@@ -3,7 +3,7 @@ import json
 from testfixer.cli import build_parser, main
 
 
-def test_unified_cli_exposes_stage12_commands():
+def test_unified_cli_exposes_commands():
     parser = build_parser()
     assert parser.parse_args(["run", "--repo", ".", "--test", "pytest tests -q"]).command == "run"
     assert parser.parse_args(["run", "--repo", ".", "--test", "pytest tests -q", "--dry-run"]).dry_run is True

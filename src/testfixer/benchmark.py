@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
-MODES = ("L0", "L1", "L1-RAG", "L2", "L2-RAG")
+from testfixer.runtime.state import RUN_MODES as MODES
 ADAPTIVE_MODES = ("L1-RAG-adaptive", "L2-RAG-adaptive")
 ABLATION_MODES = {
     "single": (False, 1),
